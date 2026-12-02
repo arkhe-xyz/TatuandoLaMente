@@ -200,12 +200,12 @@ export async function getLandingConfig(
     return cachedConfig.value;
   }
 
-  const adminDb = getAdminDb();
-  if (!adminDb) {
-    return getDefaultLandingConfig();
-  }
-
   try {
+    const adminDb = getAdminDb();
+    if (!adminDb) {
+      return getDefaultLandingConfig();
+    }
+
     const snap = await adminDb.collection("site_config").doc("landing").get();
     const resolved = snap.exists
       ? mergeWithDefaults((snap.data() ?? {}) as Record<string, unknown>)
