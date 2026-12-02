@@ -17,10 +17,21 @@ const figtree = Figtree({
   display: "swap",
 });
 
+function resolveMetadataBase(): URL {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
+  if (!raw) return new URL("https://tatuandolamente.ink");
+  try {
+    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return new URL(normalized);
+  } catch {
+    return new URL("https://tatuandolamente.ink");
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://tatuandolamente.ink"
-  ),
+  metadataBase: resolveMetadataBase(),
   title: "Tatuando La Mente by Javier Carrillo",
   description:
     "Accede a mi arsenal privado.",
