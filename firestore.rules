@@ -1,0 +1,720 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Tatuando La Mente (V1 -> V5)
+// ===============================================================
+//
+// Collection: site_config
+// Document ID: landing
+// Fields:
+//   - logoVideoUrl: string (required, empty or http/https URL, max 500)
+//   - videoPilarUrl: string (required, empty or http/https URL, max 500)
+//   - videoPilarId: string (required, max 64)
+//   - videoPilarTitle: string (required, 1..200)
+//   - youtubeChannelUrl: string (optional, empty or http/https URL, max 500)
+//   - videoMatrizUrl: string (required, empty or http/https URL, max 500)
+//   - videoMatrizTitle: string (required, 1..200)
+//   - thankYouHeadline: string (required, 1..200)
+//   - thankYouMessage: string (required, 1..1000)
+//   - socialLinks: map (optional: instagram, youtube, tiktok; empty or http/https URL, max 500)
+//   - wishlistEmailTemplate: map (required: subject, greeting, bodyParagraphs, ctaLabel, ctaUrl, updatedAt, updatedByUid)
+//   - cancellationPolicyMarkdown: string (required, 1..20000)
+//   - privacyUpdatedAt: timestamp (optional)
+//   - termsUpdatedAt: timestamp (optional)
+//   - updatedAt: timestamp (required)
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID — independent of email changes)
+// Fields:
+//   - uid: string (required, immutable, matches {uid}, 1..128)
+//   - displayName: string (required, 1..120)
+//   - email: string (required, valid email, max 254)
+//   - role: string (required, 'admin' | 'participante')
+//   - active: bool (required)
+//   - linkedWishlistId: string (optional, 1..128)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: wishlist_mentoria
+// Document ID: {docId} (written exclusively via Next.js /api/wishlist + Admin SDK)
+// Fields:
+//   - id: string (required, immutable, matches {docId}, 1..128)
+//   - email: string (required, immutable, valid email, max 254)
+//   - source: string (required, immutable, 'ig' | 'wa' | 'yt' | 'tt' | 'direct' | 'other')
+//   - utmCampaign: string (optional, immutable, max 120)
+//   - referrerDomain: string (optional, immutable, max 255)
+//   - sessionId: string (required, immutable, max 128)
+//   - videoPilarIdAtSignup: string (required, immutable, max 64)
+//   - welcomeEmailStatus: string (required, 'pending' | 'sent' | 'failed')
+//   - welcomeEmailSentAt: timestamp (optional)
+//   - convertedToMemberUid: string | null (optional, 1..128 when string)
+//   - convertedAt: timestamp | null (optional)
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: valoraciones_tatuaje
+// Document ID: {docId} (written exclusively via Next.js /api/valoracion + Admin SDK)
+// Strict rule: NEVER contains an 'email' field.
+// Fields:
+//   - id: string (required, immutable, matches {docId}, 1..128)
+//   - nombre: string (required, immutable, 2..120)
+//   - telefono: string (required, immutable, 7..25)
+//   - fechaTentativa: string (required, immutable, YYYY-MM-DD)
+//   - lugarCuerpo: string (required, immutable, 2..120)
+//   - lugarCuerpoNormalizado: string (required, immutable, 1..120)
+//   - descripcionIdea: string (required, immutable, 20..2000)
+//   - source: string (required, immutable, 'ig' | 'wa' | 'yt' | 'tt' | 'direct' | 'other')
+//   - sessionId: string (required, immutable, max 128)
+//   - status: string (required, 'nuevo' | 'contactado' | 'agendado' | 'cerrado')
+//   - adminNotes: string (optional, max 2000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collections: analytics_sessions, analytics_events, analytics_daily
+// Document IDs: {sessionId}, {eventId}, {dateKey}
+// Read by active admins; written exclusively via Next.js /api/analytics + Admin SDK.
+//
+// Reserved V3-V5 Collections (locked down for V1):
+//   - manuales_implementacion/{manualId}
+//   - manuales_implementacion/{manualId}/modulos/{moduloId}
+//   - inscripciones/{inscripcionId} (format: {uid}_{manualId})
+//   - progreso_modulos/{progresoId} (format: {uid}_{moduloId})
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Global Default Deny
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', false) == true;
+    }
+
+    function isAuthenticated() {
+      return isSignedIn();
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isSignedIn() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        isBoundedString(request.resource.data[field], minLen, maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidEmptyOrUrl(url) {
+      return url is string &&
+        (url == '' || isValidUrl(url));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidTrafficSource(source) {
+      return source in ['ig', 'wa', 'yt', 'tt', 'direct', 'other'];
+    }
+
+    function isValidIsoDateOnly(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidParagraphAt(paragraphs, idx) {
+      return paragraphs.size() <= idx ||
+        isBoundedString(paragraphs[idx], 1, 2000);
+    }
+
+    function isValidBodyParagraphs(paragraphs) {
+      return paragraphs is list &&
+        paragraphs.size() >= 1 &&
+        paragraphs.size() <= 10 &&
+        isValidParagraphAt(paragraphs, 0) &&
+        isValidParagraphAt(paragraphs, 1) &&
+        isValidParagraphAt(paragraphs, 2) &&
+        isValidParagraphAt(paragraphs, 3) &&
+        isValidParagraphAt(paragraphs, 4) &&
+        isValidParagraphAt(paragraphs, 5) &&
+        isValidParagraphAt(paragraphs, 6) &&
+        isValidParagraphAt(paragraphs, 7) &&
+        isValidParagraphAt(paragraphs, 8) &&
+        isValidParagraphAt(paragraphs, 9);
+    }
+
+    function isValidSocialLinks(links) {
+      return links is map &&
+        links.keys().hasOnly(['instagram', 'youtube', 'tiktok']) &&
+        (!('instagram' in links) || isValidEmptyOrUrl(links.instagram)) &&
+        (!('youtube' in links) || isValidEmptyOrUrl(links.youtube)) &&
+        (!('tiktok' in links) || isValidEmptyOrUrl(links.tiktok));
+    }
+
+    function isValidWishlistEmailTemplate(tpl) {
+      return tpl is map &&
+        tpl.keys().hasOnly([
+          'subject',
+          'greeting',
+          'bodyParagraphs',
+          'ctaLabel',
+          'ctaUrl',
+          'updatedAt',
+          'updatedByUid'
+        ]) &&
+        tpl.keys().hasAll([
+          'subject',
+          'greeting',
+          'bodyParagraphs',
+          'ctaLabel',
+          'ctaUrl',
+          'updatedAt',
+          'updatedByUid'
+        ]) &&
+        isBoundedString(tpl.subject, 1, 200) &&
+        isBoundedString(tpl.greeting, 1, 120) &&
+        isValidBodyParagraphs(tpl.bodyParagraphs) &&
+        isBoundedString(tpl.ctaLabel, 1, 100) &&
+        isValidUrl(tpl.ctaUrl) &&
+        tpl.updatedAt is timestamp &&
+        isBoundedString(tpl.updatedByUid, 1, 128);
+    }
+
+    function isValidResourceItem(item) {
+      return item is map &&
+        item.keys().hasOnly(['label', 'url']) &&
+        item.keys().hasAll(['label', 'url']) &&
+        isBoundedString(item.label, 1, 120) &&
+        isValidUrl(item.url);
+    }
+
+    function isValidResourceAt(resources, idx) {
+      return resources.size() <= idx || isValidResourceItem(resources[idx]);
+    }
+
+    function isValidResourcesList(resources) {
+      return resources is list &&
+        resources.size() <= 10 &&
+        isValidResourceAt(resources, 0) &&
+        isValidResourceAt(resources, 1) &&
+        isValidResourceAt(resources, 2) &&
+        isValidResourceAt(resources, 3) &&
+        isValidResourceAt(resources, 4) &&
+        isValidResourceAt(resources, 5) &&
+        isValidResourceAt(resources, 6) &&
+        isValidResourceAt(resources, 7) &&
+        isValidResourceAt(resources, 8) &&
+        isValidResourceAt(resources, 9);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidSiteConfigLanding(data) {
+      return hasOnlyAllowedFields([
+          'logoVideoUrl',
+          'videoPilarUrl',
+          'videoPilarId',
+          'videoPilarTitle',
+          'youtubeChannelUrl',
+          'videoMatrizUrl',
+          'videoMatrizTitle',
+          'thankYouHeadline',
+          'thankYouMessage',
+          'socialLinks',
+          'wishlistEmailTemplate',
+          'cancellationPolicyMarkdown',
+          'privacyUpdatedAt',
+          'termsUpdatedAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'logoVideoUrl',
+          'videoPilarUrl',
+          'videoPilarId',
+          'videoPilarTitle',
+          'videoMatrizUrl',
+          'videoMatrizTitle',
+          'thankYouHeadline',
+          'thankYouMessage',
+          'wishlistEmailTemplate',
+          'cancellationPolicyMarkdown',
+          'updatedAt'
+        ]) &&
+        isValidEmptyOrUrl(data.logoVideoUrl) &&
+        isValidEmptyOrUrl(data.videoPilarUrl) &&
+        isBoundedString(data.videoPilarId, 0, 64) &&
+        isBoundedString(data.videoPilarTitle, 1, 200) &&
+        (!('youtubeChannelUrl' in data) || isValidEmptyOrUrl(data.youtubeChannelUrl)) &&
+        isValidEmptyOrUrl(data.videoMatrizUrl) &&
+        isBoundedString(data.videoMatrizTitle, 1, 200) &&
+        isBoundedString(data.thankYouHeadline, 1, 200) &&
+        isBoundedString(data.thankYouMessage, 1, 1000) &&
+        (!('socialLinks' in data) || isValidSocialLinks(data.socialLinks)) &&
+        isValidWishlistEmailTemplate(data.wishlistEmailTemplate) &&
+        isBoundedString(data.cancellationPolicyMarkdown, 1, 20000) &&
+        (!('privacyUpdatedAt' in data) || data.privacyUpdatedAt is timestamp) &&
+        (!('termsUpdatedAt' in data) || data.termsUpdatedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppUser(data, uid) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'displayName',
+          'email',
+          'role',
+          'active',
+          'linkedWishlistId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'displayName',
+          'email',
+          'role',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isBoundedString(data.displayName, 1, 120) &&
+        isValidEmail(data.email) &&
+        data.role in ['admin', 'participante'] &&
+        data.active is bool &&
+        isValidOptionalString('linkedWishlistId', 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWishlistMentoria(data, docId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'email',
+          'source',
+          'utmCampaign',
+          'referrerDomain',
+          'sessionId',
+          'videoPilarIdAtSignup',
+          'welcomeEmailStatus',
+          'welcomeEmailSentAt',
+          'convertedToMemberUid',
+          'convertedAt',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'email',
+          'source',
+          'sessionId',
+          'videoPilarIdAtSignup',
+          'welcomeEmailStatus',
+          'createdAt'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == docId &&
+        isValidEmail(data.email) &&
+        isValidTrafficSource(data.source) &&
+        isValidOptionalString('utmCampaign', 0, 120) &&
+        isValidOptionalString('referrerDomain', 0, 255) &&
+        isBoundedString(data.sessionId, 0, 128) &&
+        isBoundedString(data.videoPilarIdAtSignup, 0, 64) &&
+        data.welcomeEmailStatus in ['pending', 'sent', 'failed'] &&
+        (!('welcomeEmailSentAt' in data) || data.welcomeEmailSentAt is timestamp) &&
+        (!('convertedToMemberUid' in data) || data.convertedToMemberUid == null || isBoundedString(data.convertedToMemberUid, 1, 128)) &&
+        (!('convertedAt' in data) || data.convertedAt == null || data.convertedAt is timestamp) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidValoracionTatuaje(data, docId) {
+      return !('email' in data) &&
+        hasOnlyAllowedFields([
+          'id',
+          'nombre',
+          'telefono',
+          'fechaTentativa',
+          'lugarCuerpo',
+          'lugarCuerpoNormalizado',
+          'descripcionIdea',
+          'source',
+          'sessionId',
+          'status',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'nombre',
+          'telefono',
+          'fechaTentativa',
+          'lugarCuerpo',
+          'lugarCuerpoNormalizado',
+          'descripcionIdea',
+          'source',
+          'sessionId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == docId &&
+        isBoundedString(data.nombre, 2, 120) &&
+        isBoundedString(data.telefono, 7, 25) &&
+        isValidIsoDateOnly(data.fechaTentativa) &&
+        isBoundedString(data.lugarCuerpo, 2, 120) &&
+        isBoundedString(data.lugarCuerpoNormalizado, 1, 120) &&
+        isBoundedString(data.descripcionIdea, 20, 2000) &&
+        isValidTrafficSource(data.source) &&
+        isBoundedString(data.sessionId, 0, 128) &&
+        data.status in ['nuevo', 'contactado', 'agendado', 'cerrado'] &&
+        isValidOptionalString('adminNotes', 0, 2000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidManualImplementacion(data, manualId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'slug',
+          'title',
+          'subtitle',
+          'description',
+          'orderIndex',
+          'published',
+          'totalModules',
+          'createdByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'slug',
+          'title',
+          'subtitle',
+          'description',
+          'orderIndex',
+          'published',
+          'totalModules',
+          'createdByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == manualId &&
+        isBoundedString(data.slug, 1, 120) &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.subtitle, 0, 300) &&
+        isBoundedString(data.description, 1, 5000) &&
+        data.orderIndex is int &&
+        data.orderIndex >= 0 &&
+        data.orderIndex <= 10000 &&
+        data.published is bool &&
+        data.totalModules is int &&
+        data.totalModules >= 0 &&
+        data.totalModules <= 1000 &&
+        isBoundedString(data.createdByUid, 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidManualModulo(data, manualId, moduloId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'manualId',
+          'title',
+          'summary',
+          'orderIndex',
+          'videoProvider',
+          'videoAssetId',
+          'durationSeconds',
+          'resources',
+          'published'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'manualId',
+          'title',
+          'summary',
+          'orderIndex',
+          'videoProvider',
+          'videoAssetId',
+          'durationSeconds',
+          'resources',
+          'published'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        data.id == moduloId &&
+        isBoundedString(data.manualId, 1, 128) &&
+        data.manualId == manualId &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.summary, 0, 3000) &&
+        data.orderIndex is int &&
+        data.orderIndex >= 0 &&
+        data.orderIndex <= 10000 &&
+        data.videoProvider in ['mux', 'bunny', 'vimeo', 'youtube'] &&
+        isBoundedString(data.videoAssetId, 1, 256) &&
+        data.durationSeconds is int &&
+        data.durationSeconds >= 0 &&
+        data.durationSeconds <= 86400 &&
+        isValidResourcesList(data.resources) &&
+        data.published is bool;
+    }
+
+    function isValidInscripcionMentoria(data, inscripcionId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'uid',
+          'manualId',
+          'status',
+          'completedModulesCount',
+          'totalModulesCount',
+          'progressPercent',
+          'enrolledAt',
+          'lastActivityAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'uid',
+          'manualId',
+          'status',
+          'completedModulesCount',
+          'totalModulesCount',
+          'progressPercent',
+          'enrolledAt',
+          'lastActivityAt'
+        ]) &&
+        isBoundedString(data.id, 3, 260) &&
+        data.id == inscripcionId &&
+        isBoundedString(data.uid, 1, 128) &&
+        isBoundedString(data.manualId, 1, 128) &&
+        data.id == (data.uid + '_' + data.manualId) &&
+        data.status in ['activo', 'pausado', 'completado'] &&
+        data.completedModulesCount is int &&
+        data.completedModulesCount >= 0 &&
+        data.completedModulesCount <= 1000 &&
+        data.totalModulesCount is int &&
+        data.totalModulesCount >= 0 &&
+        data.totalModulesCount <= 1000 &&
+        data.completedModulesCount <= data.totalModulesCount &&
+        data.progressPercent is number &&
+        data.progressPercent >= 0 &&
+        data.progressPercent <= 100 &&
+        data.enrolledAt is timestamp &&
+        data.lastActivityAt is timestamp;
+    }
+
+    function isValidProgresoModulo(data, progresoId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'uid',
+          'manualId',
+          'moduloId',
+          'completed',
+          'watchedSeconds',
+          'lastPositionSeconds',
+          'completedAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'uid',
+          'manualId',
+          'moduloId',
+          'completed',
+          'watchedSeconds',
+          'lastPositionSeconds',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.id, 3, 260) &&
+        data.id == progresoId &&
+        isBoundedString(data.uid, 1, 128) &&
+        isBoundedString(data.manualId, 1, 128) &&
+        isBoundedString(data.moduloId, 1, 128) &&
+        data.id == (data.uid + '_' + data.moduloId) &&
+        data.completed is bool &&
+        data.watchedSeconds is int &&
+        data.watchedSeconds >= 0 &&
+        data.watchedSeconds <= 864000 &&
+        data.lastPositionSeconds is int &&
+        data.lastPositionSeconds >= 0 &&
+        data.lastPositionSeconds <= 86400 &&
+        (!('completedAt' in data) || data.completedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Active V1 Collections
+    // ===============================================================
+
+    // Dynamic configuration (videos, Resend email template, cancellation policy).
+    // Public visitors receive sanitized PublicSiteConfigLanding via Next.js SSR / API,
+    // keeping wishlistEmailTemplate strictly restricted to active admins.
+    match /site_config/{docId} {
+      allow read: if isActiveAdmin();
+      allow create, update: if isActiveAdmin() &&
+        docId == 'landing' &&
+        isValidSiteConfigLanding(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Unified identity V1 -> V5 keyed strictly by Firebase Auth UID.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidAppUser(request.resource.data, uid);
+      allow update: if isActiveAdmin() &&
+        isValidAppUser(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // Mentoria Wishlist funnel (public writes go through /api/wishlist + Admin SDK).
+    match /wishlist_mentoria/{docId} {
+      allow read: if isActiveAdmin();
+      allow create, delete: if false;
+      allow update: if isActiveAdmin() &&
+        isValidWishlistMentoria(request.resource.data, docId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'welcomeEmailStatus',
+          'welcomeEmailSentAt',
+          'convertedToMemberUid',
+          'convertedAt'
+        ]);
+    }
+
+    // Tattoo Valuation funnel (public writes go through /api/valoracion + Admin SDK).
+    // Explicitly forbids any 'email' field from existing on this collection.
+    match /valoraciones_tatuaje/{docId} {
+      allow read: if isActiveAdmin();
+      allow create, delete: if false;
+      allow update: if isActiveAdmin() &&
+        !('email' in request.resource.data) &&
+        isValidValoracionTatuaje(request.resource.data, docId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'adminNotes',
+          'updatedAt'
+        ]);
+    }
+
+    // Native analytics collections (ingestion via /api/analytics + Admin SDK).
+    match /analytics_sessions/{sessionId} {
+      allow read: if isActiveAdmin();
+      allow write: if false;
+    }
+
+    match /analytics_events/{eventId} {
+      allow read: if isActiveAdmin();
+      allow write: if false;
+    }
+
+    match /analytics_daily/{dateKey} {
+      allow read: if isActiveAdmin();
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Reserved V3-V5 Collections (Locked down for V1)
+    // ===============================================================
+
+    match /manuales_implementacion/{manualId} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveAdmin() &&
+        isValidManualImplementacion(request.resource.data, manualId);
+      allow update: if isActiveAdmin() &&
+        isValidManualImplementacion(request.resource.data, manualId) &&
+        areImmutableFieldsUnchanged(['id', 'createdByUid', 'createdAt']);
+      allow delete: if isActiveAdmin();
+
+      match /modulos/{moduloId} {
+        allow read: if isActiveAdmin();
+        allow create: if isActiveAdmin() &&
+          exists(/databases/$(database)/documents/manuales_implementacion/$(manualId)) &&
+          isValidManualModulo(request.resource.data, manualId, moduloId);
+        allow update: if isActiveAdmin() &&
+          exists(/databases/$(database)/documents/manuales_implementacion/$(manualId)) &&
+          isValidManualModulo(request.resource.data, manualId, moduloId) &&
+          areImmutableFieldsUnchanged(['id', 'manualId']);
+        allow delete: if isActiveAdmin();
+      }
+    }
+
+    match /inscripciones/{inscripcionId} {
+      allow read: if isActiveAdmin() || isDocOwner();
+      allow create: if isActiveAdmin() &&
+        isValidInscripcionMentoria(request.resource.data, inscripcionId);
+      allow update: if isActiveAdmin() &&
+        isValidInscripcionMentoria(request.resource.data, inscripcionId) &&
+        areImmutableFieldsUnchanged(['id', 'uid', 'manualId', 'enrolledAt']);
+      allow delete: if isActiveAdmin();
+    }
+
+    match /progreso_modulos/{progresoId} {
+      allow read: if isActiveAdmin() || isDocOwner();
+      allow create: if isActiveAdmin() &&
+        isValidProgresoModulo(request.resource.data, progresoId);
+      allow update: if isActiveAdmin() &&
+        isValidProgresoModulo(request.resource.data, progresoId) &&
+        areImmutableFieldsUnchanged(['id', 'uid', 'manualId', 'moduloId']);
+      allow delete: if isActiveAdmin();
+    }
+  }
+}

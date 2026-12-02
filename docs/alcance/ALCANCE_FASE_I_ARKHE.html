@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tatuando La Mente — Documento de Alcance: (Arkhé / Fase I - Landing Page V1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @layer tokens, base, layout, print;
+
+    @layer tokens {
+      :root {
+        --color-black: #080808;
+        --color-white: #ffffff;
+        --color-ivory: #e8e4dc;
+        --color-muted-dark: #a8a296;
+        --color-ink-light-primary: #1c1b18;
+        --color-ink-light-secondary: #2b2925;
+        --color-warm-gray: #7c776f;
+        --color-gold: #c5a059;
+        --color-gold-bright: #d4af37;
+        --color-gold-deep: #8c6a23;
+        --color-gold-hairline: rgba(197, 160, 89, 0.35);
+
+        --font-display: "Cormorant Garamond", Georgia, serif;
+        --font-roman: "Cinzel", Georgia, serif;
+        --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+        --measure: 60ch;
+        --content-max: 54rem;
+        --gutter-inline: clamp(1.5rem, 6vw, 5rem);
+        --space-section: clamp(3.5rem, 8vw, 6.5rem);
+        --space-item: 1.75rem;
+      }
+    }
+
+    @layer base {
+      html {
+        font-size: 100%;
+        color-scheme: dark;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--color-black);
+        color: var(--color-ivory);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.65;
+        text-align: start;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, p, ul, ol, dl, dt, dd {
+        margin-block: 0;
+        margin-inline: 0;
+      }
+
+      h1, h2, h3 {
+        text-wrap: balance;
+        font-weight: 500;
+      }
+
+      p, li, dd {
+        text-wrap: pretty;
+      }
+
+      a {
+        color: var(--color-gold-bright);
+        text-decoration: none;
+        border-block-end: 1px solid var(--color-gold-hairline);
+      }
+
+      a:hover {
+        color: var(--color-white);
+        border-block-end-color: var(--color-gold-bright);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--color-gold-bright);
+        outline-offset: 0.2em;
+      }
+
+      strong {
+        font-weight: 600;
+      }
+    }
+
+    @layer layout {
+      .svg-defs {
+        position: absolute;
+        inline-size: 0;
+        block-size: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .brand-arkhe {
+        font-family: var(--font-roman);
+        font-weight: 600;
+        font-style: normal;
+        letter-spacing: 0.04em;
+      }
+
+      .band {
+        box-sizing: border-box;
+        position: relative;
+        overflow: hidden;
+        padding-block: var(--space-section);
+        padding-inline: var(--gutter-inline);
+      }
+
+      .band--dark {
+        background-color: var(--color-black);
+        color: var(--color-ivory);
+      }
+
+      .band--dark:has(+ .band--dark),
+      header.band--dark {
+        padding-block-end: 0;
+      }
+
+      .band--dark:has(+ .band--dark) .flow,
+      header.band--dark .flow {
+        padding-block-end: var(--space-section);
+        border-block-end: 1px solid var(--color-gold-hairline);
+      }
+
+      .band--light {
+        background-color: var(--color-white);
+        color: var(--color-black);
+        color-scheme: light;
+      }
+
+      .band--light a {
+        color: var(--color-gold-deep);
+      }
+
+      .band--light a:hover {
+        color: var(--color-black);
+      }
+
+      .geo-watermark {
+        position: absolute;
+        pointer-events: none;
+        z-index: 0;
+        color: var(--color-gold);
+      }
+
+      .geo-watermark--fibonacci-header {
+        inset-block-start: -1rem;
+        inset-inline-end: -3rem;
+        inline-size: clamp(22rem, 42vw, 36rem);
+        opacity: 0.30;
+      }
+
+      .geo-watermark--metatron-dark {
+        inset-block-start: 4rem;
+        inset-inline-end: -8rem;
+        inline-size: clamp(26rem, 46vw, 42rem);
+        opacity: 0.14;
+      }
+
+      .geo-watermark--metatron-light {
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        transform: translate(-50%, -50%);
+        inline-size: clamp(32rem, 96vw, 58rem);
+        color: var(--color-warm-gray);
+        opacity: 0.16;
+      }
+
+      .geo-watermark--fibonacci-closing {
+        inset-block-end: 0;
+        inset-inline-end: -2rem;
+        inline-size: clamp(24rem, 44vw, 36rem);
+        opacity: 0.28;
+      }
+
+      .flow {
+        position: relative;
+        z-index: 1;
+        inline-size: 100%;
+        max-inline-size: var(--content-max);
+        margin-inline: auto;
+      }
+
+      .eyebrow {
+        font-family: var(--font-roman);
+        font-size: 0.8125rem;
+        letter-spacing: 0.22em;
+        color: var(--color-gold);
+        margin-block-end: 1.25rem;
+      }
+
+      .doc-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 1.4rem + 4vw, 4.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        color: var(--color-white);
+        margin-block-end: 0.75rem;
+      }
+
+      .doc-subtitle {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+        line-height: 1.3;
+        color: var(--color-gold);
+        margin-block-end: 3rem;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+        gap: 1.5rem 3rem;
+        padding-block: 1.5rem;
+        border-block-start: 1px solid var(--color-gold-hairline);
+        border-block-end: 1px solid var(--color-gold-hairline);
+      }
+
+      .meta-entry {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .meta-label {
+        font-family: var(--font-roman);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        color: var(--color-gold);
+      }
+
+      .meta-value {
+        font-size: 0.9375rem;
+        color: var(--color-white);
+      }
+
+      .section-block:not(:last-child) {
+        padding-block-end: 3.5rem;
+        margin-block-end: 3.5rem;
+        border-block-end: 1px solid var(--color-gold-hairline);
+      }
+
+      .section-header {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+        gap: 1.25rem;
+        margin-block-end: 1.75rem;
+      }
+
+      .section-header--solo {
+        grid-template-columns: 1fr;
+      }
+
+      .roman-numeral {
+        font-family: var(--font-roman);
+        font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.5rem);
+        color: var(--color-gold);
+        letter-spacing: 0.08em;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
+        line-height: 1.18;
+      }
+
+      .band--dark .section-title {
+        color: var(--color-white);
+      }
+
+      .band--light .section-title {
+        color: var(--color-black);
+      }
+
+      .lead {
+        max-inline-size: var(--measure);
+        font-size: 1.0625rem;
+        margin-block-end: 2rem;
+      }
+
+      .lead--compact {
+        margin-block-end: 1.5rem;
+      }
+
+      .band--dark .lead {
+        color: var(--color-ivory);
+      }
+
+      .band--light .lead {
+        color: var(--color-ink-light-primary);
+      }
+
+      .intro-signoff {
+        max-inline-size: var(--measure);
+        margin-block-start: 2rem;
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.375rem;
+        color: var(--color-gold);
+      }
+
+      .editorial-list {
+        list-style: none;
+        padding-inline-start: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-item);
+        max-inline-size: var(--measure);
+      }
+
+      .editorial-item {
+        display: grid;
+        grid-template-columns: minmax(9rem, 13rem) 1fr;
+        gap: 0.5rem 2.5rem;
+        align-items: baseline;
+      }
+
+      .editorial-item--stacked {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .item-key {
+        font-family: var(--font-roman);
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        color: var(--color-gold);
+      }
+
+      .item-title {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        line-height: 1.3;
+      }
+
+      .band--dark .item-title {
+        color: var(--color-white);
+      }
+
+      .band--light .item-title {
+        color: var(--color-black);
+      }
+
+      .item-desc {
+        font-size: 0.96875rem;
+      }
+
+      .item-desc--spaced {
+        margin-block-start: 0.75rem;
+      }
+
+      .band--dark .item-desc {
+        color: var(--color-ivory);
+      }
+
+      .band--light .item-desc {
+        color: var(--color-ink-light-secondary);
+      }
+
+      .sub-points {
+        list-style: none;
+        padding-inline-start: 0;
+        margin-block-start: 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .sub-points li {
+        position: relative;
+        padding-inline-start: 1.25rem;
+        font-size: 0.9375rem;
+      }
+
+      .sub-points li::before {
+        content: "—";
+        position: absolute;
+        inset-inline-start: 0;
+        color: var(--color-gold);
+      }
+
+      .split-columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: 2.5rem 3.5rem;
+        margin-block-start: 1.5rem;
+      }
+
+      .column-heading {
+        font-family: var(--font-roman);
+        font-size: 0.875rem;
+        letter-spacing: 0.12em;
+        color: var(--color-gold);
+        padding-block-end: 0.6rem;
+        margin-block-end: 1.15rem;
+        border-block-end: 1px solid var(--color-gold-hairline);
+      }
+
+      .closing-note {
+        margin-block-start: 3rem;
+        padding-block-start: 2rem;
+        border-block-start: 1px solid var(--color-gold-hairline);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem 2rem;
+        font-size: 0.875rem;
+        color: var(--color-muted-dark);
+      }
+
+      .closing-brand {
+        font-family: var(--font-roman);
+        color: var(--color-gold);
+        letter-spacing: 0.12em;
+      }
+
+      @media (max-width: 40rem) {
+        .editorial-item {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+
+    @layer print {
+      @media print {
+        @page {
+          margin: 0;
+          size: letter;
+        }
+
+        :root {
+          --space-item: 0.9rem;
+        }
+
+        body {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .band {
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+          padding-block: 2.5rem;
+          padding-inline: 3.5rem;
+        }
+
+        .band--dark:has(+ .band--dark),
+        header.band--dark {
+          padding-block-end: 2.5rem;
+        }
+
+        .band--dark:has(+ .band--dark) .flow,
+        header.band--dark .flow {
+          padding-block-end: 0;
+          border-block-end: 0;
+        }
+
+        .band--page {
+          min-block-size: 11in;
+          break-after: page;
+        }
+
+        .band--cover {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        main > .band--page:last-child {
+          break-after: auto;
+        }
+
+        .band--intro .lead {
+          font-size: 0.96875rem;
+          line-height: 1.55;
+          margin-block-end: 0.85rem;
+        }
+
+        .band--intro .editorial-list {
+          gap: 0.65rem;
+        }
+
+        .band--intro .item-title {
+          font-size: 1.25rem;
+        }
+
+        .band--intro .item-desc {
+          font-size: 0.9125rem;
+          line-height: 1.48;
+        }
+
+        .band--intro .intro-signoff {
+          margin-block-start: 1.1rem;
+        }
+
+        .band--light {
+          padding-block: 2.05rem;
+        }
+
+        .band--light .lead {
+          margin-block-end: 0.9rem;
+        }
+
+        .band--light .editorial-list {
+          gap: 0.75rem;
+        }
+
+        .band--light .item-title {
+          font-size: 1.25rem;
+        }
+
+        .band--light .item-desc {
+          font-size: 0.9125rem;
+          line-height: 1.48;
+        }
+
+        .band--light .sub-points {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.25rem 1.5rem;
+        }
+
+        .band--light .sub-points li {
+          font-size: 0.875rem;
+          line-height: 1.42;
+        }
+
+        .band--light .sub-points li:last-child {
+          grid-column: 1 / -1;
+        }
+
+        .section-block:not(:last-child) {
+          padding-block-end: 0;
+          margin-block-end: 0;
+          border-block-end: 0;
+        }
+
+        .band--compact .lead {
+          margin-block-end: 0.85rem;
+        }
+
+        .band--compact .editorial-list {
+          gap: 0.72rem;
+        }
+
+        .split-columns .sub-points li {
+          font-size: 0.9rem;
+          line-height: 1.5;
+        }
+
+        .section-header {
+          margin-block-end: 1.1rem;
+          break-after: avoid;
+        }
+
+        .lead {
+          margin-block-end: 1.1rem;
+        }
+
+        .split-columns {
+          gap: 1.25rem 2.75rem;
+          margin-block-start: 0.85rem;
+        }
+
+        .closing-note {
+          margin-block-start: 1.15rem;
+          padding-block-start: 1rem;
+        }
+
+        .editorial-item,
+        .editorial-item--stacked,
+        .split-columns > div,
+        .intro-signoff,
+        .closing-note {
+          break-inside: avoid;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <g id="geo-fibonacci" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M 10 350 A 340 340 0 0 1 350 10 A 210 210 0 0 1 560 220 A 130 130 0 0 1 430 350 A 80 80 0 0 1 350 270 A 50 50 0 0 1 400 220 A 30 30 0 0 1 430 250 A 20 20 0 0 1 410 270 A 10 10 0 0 1 400 260 A 10 10 0 0 1 410 250" />
+        <circle cx="408" cy="255" r="50" stroke-dasharray="2 4" opacity="0.45" />
+        <circle cx="408" cy="255" r="80" opacity="0.35" />
+        <circle cx="408" cy="255" r="130" stroke-dasharray="3 5" opacity="0.35" />
+        <circle cx="408" cy="255" r="210" opacity="0.25" />
+      </g>
+
+      <g id="geo-metatron" fill="none" stroke="currentColor" stroke-width="0.7">
+        <circle cx="200.00" cy="200.00" r="170.00" stroke-dasharray="2 4" opacity="0.55" />
+        <circle cx="200.00" cy="200.00" r="34.00" />
+        <circle cx="258.89" cy="234.00" r="34.00" />
+        <circle cx="200.00" cy="268.00" r="34.00" />
+        <circle cx="141.11" cy="234.00" r="34.00" />
+        <circle cx="141.11" cy="166.00" r="34.00" />
+        <circle cx="200.00" cy="132.00" r="34.00" />
+        <circle cx="258.89" cy="166.00" r="34.00" />
+        <circle cx="317.78" cy="268.00" r="34.00" />
+        <circle cx="200.00" cy="336.00" r="34.00" />
+        <circle cx="82.22" cy="268.00" r="34.00" />
+        <circle cx="82.22" cy="132.00" r="34.00" />
+        <circle cx="200.00" cy="64.00" r="34.00" />
+        <circle cx="317.78" cy="132.00" r="34.00" />
+        <line x1="200.00" y1="200.00" x2="258.89" y2="234.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="200.00" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="141.11" y2="234.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="141.11" y2="166.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="200.00" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="200.00" y1="200.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="200.00" y2="268.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="141.11" y2="234.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="141.11" y2="166.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="200.00" y2="132.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="258.89" y1="234.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="141.11" y2="234.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="141.11" y2="166.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="200.00" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="200.00" y1="268.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="141.11" y2="166.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="200.00" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="141.11" y1="234.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="200.00" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="141.11" y1="166.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="258.89" y2="166.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="200.00" y1="132.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="317.78" y2="268.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="258.89" y1="166.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="317.78" y1="268.00" x2="200.00" y2="336.00" opacity="0.8" />
+        <line x1="317.78" y1="268.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="317.78" y1="268.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="317.78" y1="268.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="317.78" y1="268.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="336.00" x2="82.22" y2="268.00" opacity="0.8" />
+        <line x1="200.00" y1="336.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="336.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="200.00" y1="336.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="82.22" y1="268.00" x2="82.22" y2="132.00" opacity="0.8" />
+        <line x1="82.22" y1="268.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="82.22" y1="268.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="82.22" y1="132.00" x2="200.00" y2="64.00" opacity="0.8" />
+        <line x1="82.22" y1="132.00" x2="317.78" y2="132.00" opacity="0.8" />
+        <line x1="200.00" y1="64.00" x2="317.78" y2="132.00" opacity="0.8" />
+      </g>
+    </defs>
+  </svg>
+
+  <header class="band band--dark band--cover band--page">
+    <svg class="geo-watermark geo-watermark--fibonacci-header" viewBox="0 0 570 360" aria-hidden="true">
+      <use href="#geo-fibonacci" />
+    </svg>
+    <div class="flow">
+      <p class="eyebrow">Documento de Alcance · Etapa Inicial</p>
+      <h1 class="doc-title">Tatuando La Mente</h1>
+      <p class="doc-subtitle">(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</p>
+
+      <dl class="meta-grid">
+        <div class="meta-entry">
+          <dt class="meta-label">Amigo</dt>
+          <dd class="meta-value">Javier Carrillo</dd>
+        </div>
+        <div class="meta-entry">
+          <dt class="meta-label">Desarrollado por</dt>
+          <dd class="meta-value"><span class="brand-arkhe">Arkhé</span> · <a href="https://arkhedev.xyz" target="_blank" rel="noopener noreferrer">arkhedev.xyz</a></dd>
+        </div>
+        <div class="meta-entry">
+          <dt class="meta-label">Dominio Objetivo</dt>
+          <dd class="meta-value">tatuandolamente.ink</dd>
+        </div>
+        <div class="meta-entry">
+          <dt class="meta-label">Etapa Actual</dt>
+          <dd class="meta-value">(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</dd>
+        </div>
+        <div class="meta-entry">
+          <dt class="meta-label">Modalidad de Acuerdo</dt>
+          <dd class="meta-value">Intercambio (Tattoo Manga por Plataforma)</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <main>
+    <section class="band band--dark band--intro band--page">
+      <svg class="geo-watermark geo-watermark--metatron-dark" viewBox="0 0 400 400" aria-hidden="true">
+        <use href="#geo-metatron" />
+      </svg>
+      <div class="flow">
+
+        <article class="section-block">
+          <div class="section-header section-header--solo">
+            <h2 class="section-title">Introducción</h2>
+          </div>
+          <p class="lead">
+            Hola Javier y Flor. Soy <strong>Airen</strong>, fundadora de <span class="brand-arkhe">Arkhé</span> (<a href="https://arkhedev.xyz" target="_blank" rel="noopener noreferrer">arkhedev.xyz</a>), y estaré al frente de este proyecto acompañándolos en cada etapa como su programadora, consultora de proyecto, <em>solutions architect</em> (arquitecta de soluciones) y <em>creative tech lead</em> (líder técnica creativa). Mi rol es guiarlos de principio a fin, traduciendo su visión artística y educativa en una plataforma clara, funcional y pensada para crecer sin complicaciones.
+          </p>
+          <p class="lead lead--compact">
+            Para que el proyecto avance con orden y honre la esencia de <strong>Tatuando La Mente</strong>, dividiremos su evolución en cinco fases inspiradas en la filosofía griega clásica:
+          </p>
+
+          <ol class="editorial-list">
+            <li class="editorial-item">
+              <span class="item-key"><span class="brand-arkhe">Arkhé</span></span>
+              <div>
+                <h3 class="item-title">El Principio y el Origen</h3>
+                <p class="item-desc">
+                  Es el punto de partida y cimiento de todo el proyecto. Aquí nace la presencia digital inicial en <strong>(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</strong>.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Logos</span>
+              <div>
+                <h3 class="item-title">El Orden y la Geometría</h3>
+                <p class="item-desc">
+                  Representa la armonía visual que da forma y profundidad al sitio con la futura integración de la esfera 3D de Metatrón.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Paideia</span>
+              <div>
+                <h3 class="item-title">La Formación y Enseñanza</h3>
+                <p class="item-desc">
+                  Es la etapa dedicada a transmitir tu conocimiento, abriendo el portal donde subirás y organizarás tu Mentoría y tus Manuales de Implementación.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Praxis</span>
+              <div>
+                <h3 class="item-title">La Práctica y el Progreso</h3>
+                <p class="item-desc">
+                  Es el aprendizaje en acción, donde quienes formen parte de tu Mentoría podrán estudiar cada Manual de Implementación y ver en todo momento el progreso que llevan en cada módulo.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Telos</span>
+              <div>
+                <h3 class="item-title">La Plenitud y Excelencia</h3>
+                <p class="item-desc">
+                  Es la culminación del ecosistema formativo completo, consolidado y funcionando en todo su potencial.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <p class="lead item-desc--spaced">
+            Las siguientes fases las iré detallando conforme avancemos en el proyecto. Mi prioridad en este momento es definir y construir junto contigo con total claridad la primera etapa: <strong>(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</strong>. Cuenten con mi dedicación, transparencia y acompañamiento constante para que tengan la tranquilidad y seguridad de que su plataforma está cuidada en cada detalle desde el primer día.
+          </p>
+          <p class="intro-signoff">Con mucho gusto, Airen.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="band band--dark band--page">
+      <svg class="geo-watermark geo-watermark--fibonacci-closing" viewBox="0 0 570 360" aria-hidden="true">
+        <use href="#geo-fibonacci" />
+      </svg>
+      <div class="flow">
+
+        <article class="section-block">
+          <div class="section-header">
+            <span class="roman-numeral">I.</span>
+            <h2 class="section-title">Visión del Proyecto y Enfoque de Esta Primera Etapa</h2>
+          </div>
+          <ol class="editorial-list">
+            <li class="editorial-item">
+              <span class="item-key">Etapa Actual</span>
+              <div>
+                <h3 class="item-title">(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</h3>
+                <p class="item-desc">
+                  Esta primera versión se enfoca en construir la presencia inicial de Tatuando La Mente: una landing page minimalista e interactiva para captar interesados en tu Mentoría mediante el Wishlist, presentar tu Video Pilar de YouTube (explicando qué encontrarán dentro de la plataforma al dejar su correo), recibir solicitudes de valoración de tatuaje sin solicitar correo para mantener ambos públicos claramente separados, integrar tus documentos legales y políticas de cancelación, y entregarles un portal privado con métricas reales desde el primer día.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Siguientes Fases</span>
+              <div>
+                <h3 class="item-title">Logos, Paideia, Praxis y Telos</h3>
+                <p class="item-desc">
+                  En etapas posteriores el proyecto evolucionará hacia la esfera 3D de Metatrón y hacia el portal completo de Mentoría donde subirás tus Manuales de Implementación y cada participante dará seguimiento al avance de cada módulo. Cada nueva fase se detallará en su debido momento.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="band band--dark band--compact band--page">
+      <svg class="geo-watermark geo-watermark--metatron-dark" viewBox="0 0 400 400" aria-hidden="true">
+        <use href="#geo-metatron" />
+      </svg>
+      <div class="flow">
+
+        <article class="section-block">
+          <div class="section-header">
+            <span class="roman-numeral">II.</span>
+            <h2 class="section-title">Estética e Interacción de (<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</h2>
+          </div>
+          <p class="lead">
+            La página estará diseñada con una fluidez visual editorial, transiciones limpias, ritmo minimalista de alto contraste entre negro y blanco, y una experiencia de trazo suave y simétrico inspirada en <strong>Amaziograph</strong>.
+          </p>
+
+          <ul class="editorial-list">
+            <li class="editorial-item--stacked">
+              <h3 class="item-title">Identidad Visual Minimalista</h3>
+              <p class="item-desc">
+                Paleta estricta en Negro, Blanco y detalles en Dorado. Un diseño limpio, directo y sin distracciones que pone al centro tu marca personal: Javier Carrillo — Tatuando La Mente.
+              </p>
+            </li>
+            <li class="editorial-item--stacked">
+              <h3 class="item-title">Dibujo Interactivo en Efecto Mandala (Estilo Amaziograph)</h3>
+              <p class="item-desc">
+                El fondo de la página permitirá a cualquier visitante dibujar con trazo fluido mediante el movimiento de su mouse o deslizando el dedo en celular, creando mandalas geométricos en tiempo real que permanecen estáticos en el fondo mientras navega por la página.
+              </p>
+              <ul class="sub-points">
+                <li><strong>Simetría de 5 a 9 lados y borrado:</strong> El usuario podrá elegir cuántos lados de simetría desea en su mandala (de 5 a 9 lados) y contará con una opción para borrar el trazo y volver a dibujar, incentivando mayor permanencia en la página.</li>
+                <li><strong>Contraste Negro y Blanco:</strong> Cuando la pantalla tenga fondo negro, el trazo del mandala se dibujará en blanco; cuando el fondo sea blanco, el trazo se invertirá automáticamente a negro.</li>
+              </ul>
+            </li>
+            <li class="editorial-item--stacked">
+              <h3 class="item-title">Llamado a la Acción Directo (Wishlist de Mentoría)</h3>
+              <p class="item-desc">
+                En cada pantalla el visitante verá de forma clara y directa la invitación enfocada en unirse al Wishlist de la <strong>Mentoría</strong> dejando únicamente su correo electrónico. Al registrarse, verá un mensaje de agradecimiento con un paso aplicable (<em>&laquo;Gracias por registrarte, en unos minutos recibirás un correo electrónico con mi arsenal privado de herramientas y recursos&raquo;</em>), guiándolo hacia tu <strong>Video Matriz de YouTube</strong> o al inicio de tatuandolamente.ink.
+              </p>
+            </li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="band band--light band--page">
+      <svg class="geo-watermark geo-watermark--metatron-light" viewBox="0 0 400 400" aria-hidden="true">
+        <use href="#geo-metatron" />
+      </svg>
+      <div class="flow">
+        <article class="section-block">
+          <div class="section-header">
+            <span class="roman-numeral">III.</span>
+            <h2 class="section-title">Contenido y Secciones de la Landing Page</h2>
+          </div>
+          <p class="lead">
+            Cada bloque está pensado para presentar tu identidad, conectar con tu audiencia audiovisual, cumplir con los lineamientos legales y convertir visitas en suscriptores de tu Mentoría o nuevas citas de tatuaje.
+          </p>
+
+          <ol class="editorial-list">
+            <li class="editorial-item">
+              <span class="item-key">01 · Apertura</span>
+              <div>
+                <h3 class="item-title">Identidad y Wishlist de Mentoría</h3>
+                <p class="item-desc">
+                  Presentación minimalista de Javier Carrillo y Tatuando La Mente sobre el lienzo interactivo de mandala, enfocada en captar correos de personas interesadas en la Mentoría junto con su mensaje de agradecimiento guiado al Video Matriz o al portal de inicio.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">02 · Audiovisual</span>
+              <div>
+                <h3 class="item-title">Video Pilar de YouTube y Enlace al Canal</h3>
+                <p class="item-desc">
+                  Espacio dedicado para mostrar tu <strong>Video Pilar de YouTube</strong> explicando qué encontrarán dentro de la plataforma al dejar su correo, acompañado de un acceso claro hacia tu canal de YouTube. Podrás cambiar este video en cualquier momento desde el portal privado.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">03 · Valoración</span>
+              <div>
+                <h3 class="item-title">Agenda y Descripción de Idea de Tatuaje (Sin Correo)</h3>
+                <p class="item-desc">
+                  Sección conectada con tu calendario —con disponibilidad configurada a <strong>1 semana máximo</strong> hacia adelante— para que quienes desean tatuarse contigo agenden su cita sin mezclar datos con la Mentoría, recabando únicamente:
+                </p>
+                <ul class="sub-points">
+                  <li>Nombre</li>
+                  <li>Teléfono</li>
+                  <li>Fecha tentativa para tu tatuaje</li>
+                  <li>Lugar del cuerpo</li>
+                  <li>Descripción completa de la idea (lo más detallada posible)</li>
+                </ul>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">04 · Conexión</span>
+              <div>
+                <h3 class="item-title">Redes Sociales y Cierre</h3>
+                <p class="item-desc">
+                  Accesos directos a tus redes sociales oficiales y un último recordatorio enfocado en sumarse al Wishlist de la Mentoría.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">05 · Marco Legal</span>
+              <div>
+                <h3 class="item-title">Política de Privacidad, Términos y Políticas de Cancelación</h3>
+                <p class="item-desc">
+                  Redactaré e integraré la Política de Privacidad, los Términos y Condiciones y tus <strong>Políticas de Cancelación de Citas</strong> específicamente para <strong>(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</strong>, acordes a los datos que se recaban en el sitio.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="band band--dark band--page">
+      <svg class="geo-watermark geo-watermark--metatron-dark" viewBox="0 0 400 400" aria-hidden="true">
+        <use href="#geo-metatron" />
+      </svg>
+      <div class="flow">
+
+        <article class="section-block">
+          <div class="section-header">
+            <span class="roman-numeral">IV.</span>
+            <h2 class="section-title">Tu Portal Privado de Control y Analítica</h2>
+          </div>
+          <p class="lead">
+            Junto con la página pública, en <strong>(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</strong> recibirán un portal privado para administrar el contenido, revisar los contactos y entender cómo funciona la página sin depender de nadie.
+          </p>
+
+          <p class="lead lead--compact">
+            <strong>Accesos y usuarios del portal:</strong> El portal contará con <strong>3 accesos / usuarios</strong> independientes: 1. Javier, 2. Flor y 3. Airen (programadora).
+          </p>
+
+          <div class="split-columns">
+            <div>
+              <h3 class="column-heading">Lo que podrán gestionar</h3>
+              <ul class="sub-points">
+                <li><strong>Cambiar el Video de YouTube:</strong> Podrán pegar el enlace de un video nuevo cuando quieran y se actualizará al instante en tu landing page.</li>
+                <li><strong>Lista de Personas en el Wishlist:</strong> Verán en todo momento quién se ha registrado a la Mentoría, su correo, la fecha de registro y podrán descargar la lista completa para abrirla en Excel.</li>
+                <li><strong>Bandeja de Citas y Valoraciones:</strong> Recibirán ordenadas todas las ideas de tatuaje que envíen las personas interesadas, con un botón directo para abrir conversación de WhatsApp con cada persona y llevar control de seguimiento.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="column-heading">Métricas y Analíticas incluidas</h3>
+              <ul class="sub-points">
+                <li><strong>De dónde vienen tus visitantes:</strong> Sabrás si entraron desde Instagram, WhatsApp, YouTube, TikTok o de forma directa, además de contar con enlaces listos para copiar y pegar en cada red social y medir cuál genera más registros.</li>
+                <li><strong>En qué parte pasan más tiempo:</strong> Verás qué sección llama más la atención de quienes visitan tu página (el inicio dibujando el mandala, tu Video Pilar de YouTube o el formulario de citas).</li>
+                <li><strong>Visitas vs. Registros (Conversión):</strong> Cuántas personas entran a la página y cuántas terminan dejándote su correo para la Mentoría o pidiendo una valoración de tatuaje.</li>
+                <li><strong>Rendimiento de tu Video:</strong> Cuántas personas reproducen el video destacado o hacen clic para ir a tu canal de YouTube.</li>
+                <li><strong>Interés de Tatuajes:</strong> Qué lugares del cuerpo te piden con más frecuencia y la demanda por fechas tentativas (esta métrica se genera directamente con base en los datos del formulario de valoración).</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="band band--dark band--compact band--page">
+      <svg class="geo-watermark geo-watermark--fibonacci-closing" viewBox="0 0 570 360" aria-hidden="true">
+        <use href="#geo-fibonacci" />
+      </svg>
+      <div class="flow">
+
+        <article class="section-block">
+          <div class="section-header">
+            <span class="roman-numeral">V.</span>
+            <h2 class="section-title">Tiempos de Entrega, Acuerdos de Revisión y Siguientes Pasos</h2>
+          </div>
+          <p class="lead">
+            La entrega completa de <strong>(<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</strong>, incluyendo la Landing Page y el Portal Privado, está estimada en <strong>1 semana</strong> a partir de la confirmación final de este documento y de recibir los pendientes iniciales.
+          </p>
+
+          <p class="lead">
+            <strong>Dinámica de revisión y continuidad (Ventana de 48 horas):</strong> Para mantener un ritmo ágil y asegurar que el proyecto avance sin estancamientos, cada solicitud, entregable o fase contará con una ventana de <strong>48 horas para su revisión</strong>. Una vez transcurrido este tiempo sin respuesta u observaciones, lo tomaré como aprobado y pasaré de inmediato a la siguiente etapa. Esta misma dinámica aplicará de forma uniforme en cada fase o solicitud del proyecto.
+          </p>
+
+          <ol class="editorial-list">
+            <li class="editorial-item">
+              <span class="item-key">Paso 01</span>
+              <div>
+                <h3 class="item-title">Correos Oficiales y Calendario</h3>
+                <p class="item-desc">
+                  Quedan registrados el correo de Javier (javiercarrillo90.2026@gmail.com — con posibilidad de cambiarlo en cualquier momento cuando crees el correo oficial de Tatuando La Mente, manteniendo este vinculado al calendario de valoraciones a 1 semana máximo) y el correo de Flor (Floooorecer.fmp@gmail.com).
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Paso 02</span>
+              <div>
+                <h3 class="item-title">Compra del Dominio</h3>
+                <p class="item-desc">
+                  Tú realizas la compra del dominio tatuandolamente.ink para conectarlo a la página; yo te compartiré la plataforma y el enlace directo para que puedas adquirirlo fácilmente.
+                </p>
+              </div>
+            </li>
+            <li class="editorial-item">
+              <span class="item-key">Paso 03</span>
+              <div>
+                <h3 class="item-title">Políticas de Cancelación de Citas</h3>
+                <p class="item-desc">
+                  Compartirme tus políticas de cancelación para redactarlas e integrarlas en el marco legal del sitio.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="closing-note">
+            <span class="closing-brand">Tatuando La Mente · (<span class="brand-arkhe">Arkhé</span> / Fase I - Landing Page V1)</span>
+            <span>Desarrollado por <span class="brand-arkhe">Arkhé</span> · <a href="https://arkhedev.xyz" target="_blank" rel="noopener noreferrer">arkhedev.xyz</a></span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
