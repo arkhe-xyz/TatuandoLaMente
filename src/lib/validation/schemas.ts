@@ -283,6 +283,75 @@ export const siteConfigUpdateSchema = z
       .max(6000)
       .regex(NO_CONTROL_OR_HTML_RE)
       .optional(),
+    wishlistCategories: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(40)
+          .regex(NO_CONTROL_OR_HTML_RE, "Categoría con caracteres no permitidos.")
+      )
+      .min(1)
+      .max(15)
+      .optional(),
+  })
+  .strict();
+
+export const wishlistCategoryUpdateSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{1,128}$/, "Identificador inválido."),
+    category: z
+      .string()
+      .trim()
+      .min(1, "La categoría no puede estar vacía.")
+      .max(40, "La categoría no puede superar 40 caracteres.")
+      .regex(NO_CONTROL_OR_HTML_RE, "Categoría con caracteres no permitidos."),
+  })
+  .strict();
+
+export const emailSequenceStepInputSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{1,64}$/, "Identificador inválido.")
+      .optional(),
+    delayDays: z.number().int().min(1).max(365),
+    enabled: z.boolean(),
+    subject: z.string().trim().min(2).max(140).regex(NO_CONTROL_OR_HTML_RE),
+    greeting: z.string().trim().min(1).max(80).regex(NO_CONTROL_OR_HTML_RE),
+    bodyParagraphs: z
+      .array(z.string().trim().min(1).max(600).regex(NO_CONTROL_OR_HTML_RE))
+      .min(1)
+      .max(8),
+    ctaLabel: z.string().trim().max(60).regex(NO_CONTROL_OR_HTML_RE),
+    ctaUrl: safeHttpsUrlSchema,
+  })
+  .strict();
+
+export const bulkEmailCreateSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{1,64}$/, "Identificador inválido.")
+      .optional(),
+    targetType: z.enum(["all", "categories"]),
+    categories: z.array(z.string().trim().min(1).max(40)).max(15).default([]),
+    subject: z.string().trim().min(2).max(140).regex(NO_CONTROL_OR_HTML_RE),
+    greeting: z.string().trim().min(1).max(80).regex(NO_CONTROL_OR_HTML_RE),
+    bodyParagraphs: z
+      .array(z.string().trim().min(1).max(600).regex(NO_CONTROL_OR_HTML_RE))
+      .min(1)
+      .max(8),
+    ctaLabel: z.string().trim().max(60).regex(NO_CONTROL_OR_HTML_RE),
+    ctaUrl: safeHttpsUrlSchema,
+    mode: z.enum(["draft", "send_now", "schedule"]),
+    scheduledFor: z.string().trim().optional(),
   })
   .strict();
 
@@ -337,3 +406,10 @@ export type ValoracionAdminUpdateInput = z.infer<
 export type AdminAccountEmailUpdateInput = z.infer<
   typeof adminAccountEmailUpdateSchema
 >;
+export type WishlistCategoryUpdateInput = z.infer<
+  typeof wishlistCategoryUpdateSchema
+>;
+export type EmailSequenceStepInput = z.infer<
+  typeof emailSequenceStepInputSchema
+>;
+export type BulkEmailCreateInput = z.infer<typeof bulkEmailCreateSchema>;

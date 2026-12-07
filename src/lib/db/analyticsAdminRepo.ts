@@ -1,5 +1,11 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
 import type { SectionKey, TrafficSource } from "@/lib/types/domain";
+import {
+  isIsoInDateBounds,
+  resolveDateBounds,
+  type DateRangeValue,
+} from "@/lib/utils/dateRange";
 
 export interface DailyPoint {
   date: string;
@@ -70,8 +76,14 @@ function asNumber(val: unknown): number {
   return typeof val === "number" && Number.isFinite(val) ? val : 0;
 }
 
+function toIsoString(val: unknown): string {
+  if (val instanceof Timestamp) return val.toDate().toISOString();
+  if (typeof val === "string") return val;
+  return "";
+}
+
 export async function getAdminAnalyticsOverview(
-  days = 30
+  range: DateRangeValue = { preset: "30d" }
 ): Promise<AdminAnalyticsOverview> {
   const adminDb = getAdminDb();
   if (!adminDb) {
@@ -79,19 +91,21 @@ export async function getAdminAnalyticsOverview(
   }
 
   const overview = emptyOverview(true);
+  const bounds = resolveDateBounds(range);
+  const dailyLimit = range.preset === "all" || range.preset === "custom" ? 1000 : 90;
 
   const [dailySnap, sessionsSnap, wishlistSnap] = await Promise.all([
     adminDb
       .collection("analytics_daily")
       .orderBy("date", "desc")
-      .limit(days)
+      .limit(dailyLimit)
       .get(),
     adminDb
       .collection("analytics_sessions")
       .orderBy("lastHeartbeatAt", "desc")
-      .limit(200)
+      .limit(1000)
       .get(),
-    adminDb.collection("wishlist_mentoria").limit(500).get(),
+    adminDb.collection("wishlist_mentoria").limit(1000).get(),
   ]);
 
   const bodyZoneMap = new Map<string, number>();
@@ -101,6 +115,8 @@ export async function getAdminAnalyticsOverview(
   for (const docSnap of dailySnap.docs) {
     const d = docSnap.data() as Record<string, unknown>;
     const date = String(d.date ?? docSnap.id);
+    if (bounds.fromKey && date < bounds.fromKey) continue;
+    if (bounds.toKey && date > bounds.toKey) continue;
     const visits = asNumber(d.visitsTotal);
     const wish = asNumber(d.wishlistCount);
     const val = asNumber(d.valoracionesCount);
@@ -142,7 +158,13 @@ export async function getAdminAnalyticsOverview(
 
   overview.dailySeries = dailySeries.reverse();
 
-  const sessionCount = sessionsSnap.size;
+  const filteredSessions = sessionsSnap.docs.filter((sSnap) => {
+    const s = sSnap.data() as Record<string, unknown>;
+    const hbIso = toIsoString(s.lastHeartbeatAt) || toIsoString(s.startedAt);
+    return hbIso ? isIsoInDateBounds(hbIso, bounds) : true;
+  });
+
+  const sessionCount = filteredSessions.length;
   if (sessionCount > 0) {
     let sumHero = 0;
     let sumVideo = 0;
@@ -150,7 +172,7 @@ export async function getAdminAnalyticsOverview(
     let sumWish = 0;
     let sumMandala = 0;
 
-    for (const sSnap of sessionsSnap.docs) {
+    for (const sSnap of filteredSessions) {
       const s = sSnap.data() as Record<string, unknown>;
       const sec = s.sectionDurationsMs as Record<string, unknown> | undefined;
       sumHero += asNumber(sec?.hero_mandala);
@@ -183,6 +205,8 @@ export async function getAdminAnalyticsOverview(
   const videoSignupMap = new Map<string, number>();
   for (const wSnap of wishlistSnap.docs) {
     const w = wSnap.data() as Record<string, unknown>;
+    const createdIso = toIsoString(w.createdAt);
+    if (createdIso && !isIsoInDateBounds(createdIso, bounds)) continue;
     const rawVid =
       typeof w.videoPilarIdAtSignup === "string" && w.videoPilarIdAtSignup
         ? w.videoPilarIdAtSignup

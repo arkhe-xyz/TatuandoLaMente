@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { DateRangeFilter } from "@/components/admin/DateRangeFilter";
 import { adminDownloadCsv, adminFetch } from "@/lib/firebase/adminClientApi";
 import type {
   ValoracionStatus,
   ValoracionTatuajeEntry,
 } from "@/lib/types/domain";
+import {
+  isIsoInDateBounds,
+  resolveDateBounds,
+  type DateRangeValue,
+} from "@/lib/utils/dateRange";
 
 const STATUS_OPTIONS: Array<{ value: ValoracionStatus; label: string }> = [
   { value: "nuevo", label: "Nuevo" },
@@ -28,6 +34,7 @@ export function ValoracionesInbox() {
   const [statusFilter, setStatusFilter] = useState<"all" | ValoracionStatus>(
     "all"
   );
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ preset: "all" });
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string>("");
   const [exporting, setExporting] = useState(false);
@@ -63,9 +70,12 @@ export function ValoracionesInbox() {
   }, []);
 
   const filtered = useMemo(() => {
-    if (statusFilter === "all") return entries;
-    return entries.filter((entry) => entry.status === statusFilter);
-  }, [entries, statusFilter]);
+    const bounds = resolveDateBounds(dateRange);
+    return entries.filter((entry) => {
+      if (statusFilter !== "all" && entry.status !== statusFilter) return false;
+      return isIsoInDateBounds(entry.createdAt, bounds);
+    });
+  }, [entries, statusFilter, dateRange]);
 
   const handleUpdate = async (
     id: string,
@@ -144,6 +154,8 @@ export function ValoracionesInbox() {
           {exporting ? "Exportando..." : "Exportar CSV"}
         </button>
       </div>
+
+      <DateRangeFilter value={dateRange} onChange={setDateRange} />
 
       {/* Filtro por estatus */}
       <div

@@ -715,6 +715,34 @@
     border-block-end-color: var(--accent-gold);
   }
 
+  [data-admin-theme="mid"] {
+    --bg-dark: #1c1e1c;
+    --ink-light: #e6e8e6;
+    --ink-light-muted: rgba(230, 232, 230, 0.74);
+    --hairline-light: rgba(230, 232, 230, 0.2);
+    --hairline-gold: rgba(208, 151, 46, 0.36);
+    color-scheme: dark;
+  }
+
+  [data-admin-theme="light"] {
+    --bg-dark: #e6e8e6;
+    --ink-light: #080908;
+    --ink-light-muted: rgba(8, 9, 8, 0.72);
+    --hairline-light: rgba(8, 9, 8, 0.16);
+    --hairline-gold: rgba(164, 110, 16, 0.36);
+    --accent-gold: #9a660c;
+    color-scheme: light;
+  }
+
+  [data-admin-theme="light"] .btn-gold {
+    background-color: #d0972e;
+    color: #080908;
+  }
+
+  [data-admin-theme="light"] .field-input::placeholder {
+    color: rgba(8, 9, 8, 0.45);
+  }
+
   @media (pointer: coarse) {
     .sym-btn {
       min-block-size: 48px;

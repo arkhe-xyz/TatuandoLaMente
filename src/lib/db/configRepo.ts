@@ -75,6 +75,7 @@ export function getDefaultLandingConfig(): SiteConfigLanding {
       updatedAt: nowIso,
       updatedByUid: "system-default",
     },
+    wishlistCategories: ["General", "Prioritario", "VIP"],
     cancellationPolicyMarkdown: DEFAULT_CANCELLATION_POLICY,
     updatedAt: nowIso,
   };
@@ -180,6 +181,12 @@ function mergeWithDefaults(raw: Record<string, unknown>): SiteConfigLanding {
           ? rawEmail.updatedByUid
           : defaults.wishlistEmailTemplate.updatedByUid,
     },
+    wishlistCategories:
+      Array.isArray(raw.wishlistCategories) && raw.wishlistCategories.length > 0
+        ? raw.wishlistCategories.filter(
+            (c): c is string => typeof c === "string" && c.trim().length > 0
+          )
+        : defaults.wishlistCategories,
     cancellationPolicyMarkdown:
       typeof raw.cancellationPolicyMarkdown === "string" &&
       raw.cancellationPolicyMarkdown.trim()
@@ -251,6 +258,8 @@ export async function updateLandingConfig(
     thankYouHeadline: patch.thankYouHeadline ?? current.thankYouHeadline,
     thankYouMessage: patch.thankYouMessage ?? current.thankYouMessage,
     socialLinks: patch.socialLinks ?? current.socialLinks,
+    wishlistCategories:
+      patch.wishlistCategories ?? current.wishlistCategories,
     cancellationPolicyMarkdown:
       patch.cancellationPolicyMarkdown ?? current.cancellationPolicyMarkdown,
     updatedAt: nowServer,

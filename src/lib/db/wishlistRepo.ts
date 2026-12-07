@@ -96,6 +96,8 @@ export async function createOrGetWishlistEntry(
     sessionId: input.sessionId,
     videoPilarIdAtSignup,
     welcomeEmailStatus: "pending",
+    category: "General",
+    sequenceSentStepIds: [],
     convertedToMemberUid: null,
     convertedAt: null,
     createdAt: FieldValue.serverTimestamp(),
@@ -130,6 +132,8 @@ export async function createOrGetWishlistEntry(
       sessionId: input.sessionId,
       videoPilarIdAtSignup,
       welcomeEmailStatus: "pending",
+      category: "General",
+      sequenceSentStepIds: [],
       convertedToMemberUid: null,
       convertedAt: null,
       createdAt: nowIso,
@@ -152,6 +156,19 @@ export async function updateWishlistEmailStatus(
   }
 
   await adminDb.collection("wishlist_mentoria").doc(id).update(updateData);
+}
+
+export async function updateWishlistCategory(
+  id: string,
+  category: string
+): Promise<void> {
+  const adminDb = getAdminDb();
+  if (!adminDb || id.startsWith("local_")) return;
+
+  await adminDb
+    .collection("wishlist_mentoria")
+    .doc(id)
+    .update({ category: category.trim() || "General" });
 }
 
 export async function listWishlistEntries(
@@ -186,6 +203,15 @@ export async function listWishlistEntries(
       welcomeEmailSentAt: data.welcomeEmailSentAt
         ? toIsoString(data.welcomeEmailSentAt, fallbackIso)
         : undefined,
+      category:
+        typeof data.category === "string" && data.category.trim()
+          ? data.category
+          : "General",
+      sequenceSentStepIds: Array.isArray(data.sequenceSentStepIds)
+        ? data.sequenceSentStepIds.filter(
+            (s): s is string => typeof s === "string"
+          )
+        : [],
       convertedToMemberUid:
         typeof data.convertedToMemberUid === "string"
           ? data.convertedToMemberUid

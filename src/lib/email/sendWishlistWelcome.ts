@@ -2,6 +2,14 @@ import { Resend } from "resend";
 import { escapeHtml } from "@/lib/security/sanitize";
 import type { WishlistEmailTemplate } from "@/lib/types/domain";
 
+export interface BrandedEmailPayload {
+  subject: string;
+  greeting: string;
+  bodyParagraphs: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
+}
+
 function getSafeCtaUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
@@ -14,7 +22,7 @@ function getSafeCtaUrl(rawUrl: string): string {
   return "https://tatuandolamente.ink";
 }
 
-function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
+function buildWishlistEmailHtml(template: BrandedEmailPayload): string {
   const greeting = escapeHtml(template.greeting);
   const paragraphs = template.bodyParagraphs
     .map(
@@ -22,8 +30,14 @@ function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
         `<p style="margin:0 0 16px 0;font-size:15px;line-height:1.65;color:#E6E8E6;">${escapeHtml(p)}</p>`
     )
     .join("");
-  const ctaLabel = escapeHtml(template.ctaLabel);
-  const ctaUrl = escapeHtml(getSafeCtaUrl(template.ctaUrl));
+  const hasCta = Boolean(template.ctaLabel && template.ctaLabel.trim().length > 0);
+  const ctaLabel = hasCta ? escapeHtml(template.ctaLabel ?? "") : "";
+  const ctaUrl = hasCta ? escapeHtml(getSafeCtaUrl(template.ctaUrl ?? "")) : "";
+  const ctaBlock = hasCta
+    ? `<div style="padding-top:16px;">
+                  <a href="${ctaUrl}" style="display:inline-block;background-color:#D0972E;color:#080908;text-decoration:none;font-size:14px;font-weight:600;padding:14px 26px;letter-spacing:0.03em;">${ctaLabel}</a>
+                </div>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -46,9 +60,7 @@ function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
               <td style="padding-top:32px;padding-bottom:28px;">
                 <p style="margin:0 0 18px 0;font-size:16px;font-weight:600;color:#E6E8E6;">${greeting}</p>
                 ${paragraphs}
-                <div style="padding-top:16px;">
-                  <a href="${ctaUrl}" style="display:inline-block;background-color:#D0972E;color:#080908;text-decoration:none;font-size:14px;font-weight:600;padding:14px 26px;letter-spacing:0.03em;">${ctaLabel}</a>
-                </div>
+                ${ctaBlock}
               </td>
             </tr>
             <tr>
@@ -64,22 +76,22 @@ function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
 </html>`;
 }
 
-function buildWishlistEmailText(template: WishlistEmailTemplate): string {
-  const safeUrl = getSafeCtaUrl(template.ctaUrl);
+function buildWishlistEmailText(template: BrandedEmailPayload): string {
+  const hasCta = Boolean(template.ctaLabel && template.ctaLabel.trim().length > 0);
+  const safeUrl = hasCta ? getSafeCtaUrl(template.ctaUrl ?? "") : "";
   return [
     template.greeting,
     "",
     ...template.bodyParagraphs,
-    "",
-    `${template.ctaLabel}: ${safeUrl}`,
+    ...(hasCta ? ["", `${template.ctaLabel}: ${safeUrl}`] : []),
     "",
     "Javier Carrillo — Tatuando La Mente (tatuandolamente.ink)",
   ].join("\n");
 }
 
-export async function sendWishlistWelcome(
+export async function sendCustomBrandedEmail(
   toEmail: string,
-  template: WishlistEmailTemplate
+  payload: BrandedEmailPayload
 ): Promise<"pending" | "sent" | "failed"> {
   const apiKey = process.env.RESEND_API_KEY ?? "";
   if (!apiKey) {
@@ -95,9 +107,9 @@ export async function sendWishlistWelcome(
     const { error } = await resend.emails.send({
       from: fromEmail,
       to: [toEmail],
-      subject: template.subject,
-      html: buildWishlistEmailHtml(template),
-      text: buildWishlistEmailText(template),
+      subject: payload.subject,
+      html: buildWishlistEmailHtml(payload),
+      text: buildWishlistEmailText(payload),
     });
 
     if (error) {
@@ -107,4 +119,11 @@ export async function sendWishlistWelcome(
   } catch {
     return "failed";
   }
+}
+
+export async function sendWishlistWelcome(
+  toEmail: string,
+  template: WishlistEmailTemplate
+): Promise<"pending" | "sent" | "failed"> {
+  return sendCustomBrandedEmail(toEmail, template);
 }

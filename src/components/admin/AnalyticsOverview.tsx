@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DateRangeFilter } from "@/components/admin/DateRangeFilter";
 import type { AdminAnalyticsOverview } from "@/lib/db/analyticsAdminRepo";
 import { adminFetch } from "@/lib/firebase/adminClientApi";
 import type { SectionKey, TrafficSource } from "@/lib/types/domain";
+import type { DateRangeValue } from "@/lib/utils/dateRange";
 
 const SOURCE_LABELS: Record<TrafficSource, string> = {
   ig: "Instagram",
@@ -28,7 +30,16 @@ const REF_CHANNELS: Array<{ code: "ig" | "wa" | "yt" | "tt"; label: string }> = 
   { code: "tt", label: "TikTok" },
 ];
 
+const RANGE_TITLES: Record<DateRangeValue["preset"], string> = {
+  "7d": "RESUMEN ÚLTIMOS 7 DÍAS",
+  "15d": "RESUMEN ÚLTIMOS 15 DÍAS",
+  "30d": "RESUMEN ÚLTIMOS 30 DÍAS",
+  all: "RESUMEN HISTÓRICO",
+  custom: "RESUMEN RANGO PERSONALIZADO",
+};
+
 export function AnalyticsOverview() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ preset: "30d" });
   const [overview, setOverview] = useState<AdminAnalyticsOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,7 +47,17 @@ export function AnalyticsOverview() {
 
   useEffect(() => {
     let active = true;
-    adminFetch<{ overview: AdminAnalyticsOverview }>("/api/admin/analytics")
+    setLoading(true);
+    setError("");
+    const params = new URLSearchParams({ preset: dateRange.preset });
+    if (dateRange.preset === "custom") {
+      if (dateRange.from) params.set("from", dateRange.from);
+      if (dateRange.to) params.set("to", dateRange.to);
+    }
+
+    adminFetch<{ overview: AdminAnalyticsOverview }>(
+      `/api/admin/analytics?${params.toString()}`
+    )
       .then((res) => {
         if (active) setOverview(res.overview);
       })
@@ -56,7 +77,7 @@ export function AnalyticsOverview() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [dateRange]);
 
   const handleCopyRefLink = async (code: string) => {
     const base =
@@ -71,19 +92,25 @@ export function AnalyticsOverview() {
     }
   };
 
-  if (loading) {
+  if (loading && !overview) {
     return (
-      <p className="py-8 text-sm text-[var(--ink-light-muted)]">
-        Cargando métricas de los últimos 30 días...
-      </p>
+      <div className="space-y-8">
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
+        <p className="py-8 text-sm text-[var(--ink-light-muted)]">
+          Cargando métricas...
+        </p>
+      </div>
     );
   }
 
   if (error || !overview) {
     return (
-      <p className="py-8 text-sm text-[var(--accent-gold)]">
-        {error || "Sin datos disponibles."}
-      </p>
+      <div className="space-y-8">
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
+        <p className="py-8 text-sm text-[var(--accent-gold)]">
+          {error || "Sin datos disponibles."}
+        </p>
+      </div>
     );
   }
 
@@ -98,6 +125,8 @@ export function AnalyticsOverview() {
 
   return (
     <div className="space-y-14">
+      <DateRangeFilter value={dateRange} onChange={setDateRange} />
+
       {!overview.configured ? (
         <p className="border-b border-[var(--hairline-gold)] pb-4 text-sm text-[var(--accent-gold)]">
           Firebase Admin SDK aún no tiene credenciales completas en el servidor; se muestran valores iniciales en cero.
@@ -107,7 +136,8 @@ export function AnalyticsOverview() {
       {/* Indicadores principales */}
       <section aria-label="Resumen de embudo">
         <p className="mb-6 text-xs font-medium tracking-[0.2em] text-[var(--accent-gold)] uppercase">
-          RESUMEN ÚLTIMOS 30 DÍAS
+          {RANGE_TITLES[dateRange.preset]}
+          {loading ? " · ACTUALIZANDO..." : ""}
         </p>
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">

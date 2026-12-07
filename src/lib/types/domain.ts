@@ -36,8 +36,42 @@ export interface SiteConfigLanding {
     tiktok: string;
   };
   wishlistEmailTemplate: WishlistEmailTemplate;
+  wishlistCategories?: string[];
   cancellationPolicyMarkdown: string;
   updatedAt: string;
+}
+
+export interface EmailSequenceStep {
+  id: string;
+  orderIndex: number;
+  delayDays: number;
+  enabled: boolean;
+  subject: string;
+  greeting: string;
+  bodyParagraphs: string[];
+  ctaLabel: string;
+  ctaUrl: string;
+  updatedAt: string;
+  updatedByUid: string;
+}
+
+export interface BulkEmailCampaign {
+  id: string;
+  targetType: "all" | "categories";
+  categories: string[];
+  subject: string;
+  greeting: string;
+  bodyParagraphs: string[];
+  ctaLabel: string;
+  ctaUrl: string;
+  status: "draft" | "scheduled" | "processing" | "sent" | "failed";
+  scheduledFor?: string | null;
+  sentAt?: string | null;
+  recipientCount: number;
+  sentCount: number;
+  failedCount: number;
+  createdByUid: string;
+  createdAt: string;
 }
 
 export type PublicSiteConfigLanding = Omit<
@@ -66,6 +100,8 @@ export interface WishlistMentoriaEntry {
   videoPilarIdAtSignup: string;
   welcomeEmailStatus: "pending" | "sent" | "failed";
   welcomeEmailSentAt?: string;
+  category?: string;
+  sequenceSentStepIds?: string[];
   convertedToMemberUid?: string | null;
   convertedAt?: string | null;
   createdAt: string;

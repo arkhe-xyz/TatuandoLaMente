@@ -18,6 +18,7 @@ rules_version = '2';
 //   - thankYouMessage: string (required, 1..1000)
 //   - socialLinks: map (optional: instagram, youtube, tiktok; empty or http/https URL, max 500)
 //   - wishlistEmailTemplate: map (required: subject, greeting, bodyParagraphs, ctaLabel, ctaUrl, updatedAt, updatedByUid)
+//   - wishlistCategories: list of strings (optional, 1..15 items, each 1..40)
 //   - cancellationPolicyMarkdown: string (required, 1..20000)
 //   - privacyUpdatedAt: timestamp (optional)
 //   - termsUpdatedAt: timestamp (optional)
@@ -47,6 +48,8 @@ rules_version = '2';
 //   - videoPilarIdAtSignup: string (required, immutable, max 64)
 //   - welcomeEmailStatus: string (required, 'pending' | 'sent' | 'failed')
 //   - welcomeEmailSentAt: timestamp (optional)
+//   - category: string (optional, 1..40, written exclusively via Admin SDK)
+//   - sequenceSentStepIds: list of strings (optional, max 50 items, each 1..128, written exclusively via Admin SDK)
 //   - convertedToMemberUid: string | null (optional, 1..128 when string)
 //   - convertedAt: timestamp | null (optional)
 //   - createdAt: timestamp (required, immutable)
@@ -72,6 +75,41 @@ rules_version = '2';
 // Collections: analytics_sessions, analytics_events, analytics_daily
 // Document IDs: {sessionId}, {eventId}, {dateKey}
 // Read by active admins; written exclusively via Next.js /api/analytics + Admin SDK.
+//
+// Collection: email_campaigns
+// Document ID: {campaignId} (read/written exclusively via Next.js API Routes + Admin SDK)
+// Fields:
+//   - id: string (required, immutable, matches {campaignId}, 1..128)
+//   - targetType: string (required, 'all' | 'categories')
+//   - categories: list of strings (required, 0..15 items, each 1..40)
+//   - subject: string (required, 1..200)
+//   - greeting: string (required, 1..120)
+//   - bodyParagraphs: list of strings (required, 1..10 items, each 1..2000)
+//   - ctaLabel: string (required, 1..100)
+//   - ctaUrl: string (required, http/https URL, max 500)
+//   - status: string (required, 'draft' | 'scheduled' | 'processing' | 'sent' | 'failed')
+//   - scheduledFor: string | timestamp | null (optional)
+//   - sentAt: string | timestamp | null (optional)
+//   - recipientCount: int (required, >= 0)
+//   - sentCount: int (required, >= 0)
+//   - failedCount: int (required, >= 0)
+//   - createdByUid: string (required, immutable, 1..128)
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: email_sequence_steps
+// Document ID: {stepId} (read/written exclusively via Next.js API Routes + Admin SDK)
+// Fields:
+//   - id: string (required, immutable, matches {stepId}, 1..128)
+//   - orderIndex: int (optional, >= 0)
+//   - delayDays: int (required, >= 1)
+//   - enabled: bool (required)
+//   - subject: string (required, 1..200)
+//   - greeting: string (required, 1..120)
+//   - bodyParagraphs: list of strings (required, 1..10 items, each 1..2000)
+//   - ctaLabel: string (required, 1..100)
+//   - ctaUrl: string (required, http/https URL, max 500)
+//   - updatedAt: timestamp (required)
+//   - updatedByUid: string (required, 1..128)
 //
 // Reserved V3-V5 Collections (locked down for V1):
 //   - manuales_implementacion/{manualId}
@@ -246,6 +284,59 @@ service cloud.firestore {
       return resources.size() <= idx || isValidResourceItem(resources[idx]);
     }
 
+    function isValidWishlistCategoryAt(categories, idx) {
+      return categories.size() <= idx ||
+        isBoundedString(categories[idx], 1, 40);
+    }
+
+    function isValidWishlistCategories(categories) {
+      return categories is list &&
+        categories.size() >= 1 &&
+        categories.size() <= 15 &&
+        isValidWishlistCategoryAt(categories, 0) &&
+        isValidWishlistCategoryAt(categories, 1) &&
+        isValidWishlistCategoryAt(categories, 2) &&
+        isValidWishlistCategoryAt(categories, 3) &&
+        isValidWishlistCategoryAt(categories, 4) &&
+        isValidWishlistCategoryAt(categories, 5) &&
+        isValidWishlistCategoryAt(categories, 6) &&
+        isValidWishlistCategoryAt(categories, 7) &&
+        isValidWishlistCategoryAt(categories, 8) &&
+        isValidWishlistCategoryAt(categories, 9) &&
+        isValidWishlistCategoryAt(categories, 10) &&
+        isValidWishlistCategoryAt(categories, 11) &&
+        isValidWishlistCategoryAt(categories, 12) &&
+        isValidWishlistCategoryAt(categories, 13) &&
+        isValidWishlistCategoryAt(categories, 14);
+    }
+
+    function isValidStepIdAt(ids, idx) {
+      return ids.size() <= idx || isBoundedString(ids[idx], 1, 128);
+    }
+
+    function isValidStepIdsChunk10(ids, offset) {
+      return isValidStepIdAt(ids, offset + 0) &&
+        isValidStepIdAt(ids, offset + 1) &&
+        isValidStepIdAt(ids, offset + 2) &&
+        isValidStepIdAt(ids, offset + 3) &&
+        isValidStepIdAt(ids, offset + 4) &&
+        isValidStepIdAt(ids, offset + 5) &&
+        isValidStepIdAt(ids, offset + 6) &&
+        isValidStepIdAt(ids, offset + 7) &&
+        isValidStepIdAt(ids, offset + 8) &&
+        isValidStepIdAt(ids, offset + 9);
+    }
+
+    function isValidSequenceSentStepIds(ids) {
+      return ids is list &&
+        ids.size() <= 50 &&
+        isValidStepIdsChunk10(ids, 0) &&
+        isValidStepIdsChunk10(ids, 10) &&
+        isValidStepIdsChunk10(ids, 20) &&
+        isValidStepIdsChunk10(ids, 30) &&
+        isValidStepIdsChunk10(ids, 40);
+    }
+
     function isValidResourcesList(resources) {
       return resources is list &&
         resources.size() <= 10 &&
@@ -278,6 +369,7 @@ service cloud.firestore {
           'thankYouMessage',
           'socialLinks',
           'wishlistEmailTemplate',
+          'wishlistCategories',
           'cancellationPolicyMarkdown',
           'privacyUpdatedAt',
           'termsUpdatedAt',
@@ -307,6 +399,7 @@ service cloud.firestore {
         isBoundedString(data.thankYouMessage, 1, 1000) &&
         (!('socialLinks' in data) || isValidSocialLinks(data.socialLinks)) &&
         isValidWishlistEmailTemplate(data.wishlistEmailTemplate) &&
+        (!('wishlistCategories' in data) || isValidWishlistCategories(data.wishlistCategories)) &&
         isBoundedString(data.cancellationPolicyMarkdown, 1, 20000) &&
         (!('privacyUpdatedAt' in data) || data.privacyUpdatedAt is timestamp) &&
         (!('termsUpdatedAt' in data) || data.termsUpdatedAt is timestamp) &&
@@ -355,6 +448,8 @@ service cloud.firestore {
           'videoPilarIdAtSignup',
           'welcomeEmailStatus',
           'welcomeEmailSentAt',
+          'category',
+          'sequenceSentStepIds',
           'convertedToMemberUid',
           'convertedAt',
           'createdAt'
@@ -378,6 +473,8 @@ service cloud.firestore {
         isBoundedString(data.videoPilarIdAtSignup, 0, 64) &&
         data.welcomeEmailStatus in ['pending', 'sent', 'failed'] &&
         (!('welcomeEmailSentAt' in data) || data.welcomeEmailSentAt is timestamp) &&
+        isValidOptionalString('category', 1, 40) &&
+        (!('sequenceSentStepIds' in data) || isValidSequenceSentStepIds(data.sequenceSentStepIds)) &&
         (!('convertedToMemberUid' in data) || data.convertedToMemberUid == null || isBoundedString(data.convertedToMemberUid, 1, 128)) &&
         (!('convertedAt' in data) || data.convertedAt == null || data.convertedAt is timestamp) &&
         data.createdAt is timestamp;
@@ -669,6 +766,16 @@ service cloud.firestore {
     match /analytics_daily/{dateKey} {
       allow read: if isActiveAdmin();
       allow write: if false;
+    }
+
+    // Bulk email campaigns & automated sequence steps
+    // (read and written exclusively via Next.js API Routes + Firebase Admin SDK).
+    match /email_campaigns/{campaignId} {
+      allow read, write: if false;
+    }
+
+    match /email_sequence_steps/{stepId} {
+      allow read, write: if false;
     }
 
     // ===============================================================
