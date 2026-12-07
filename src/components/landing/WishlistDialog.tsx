@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { PublicSiteConfigLanding } from "@/lib/types/domain";
 import { getOrCreateTrackingContext } from "@/lib/analytics/tracker";
@@ -163,6 +164,26 @@ export function WishlistDialog({
               >
                 {submitting ? "Registrando..." : "Confirmar suscripción"}
               </button>
+
+              <p className="mt-4 max-w-[44ch] text-xs leading-relaxed text-[var(--ink-light-muted)]">
+                Al ingresar tu correo aceptas nuestra{" "}
+                <Link
+                  href="/privacidad"
+                  onClick={onClose}
+                  className="border-b border-[var(--accent-gold)] text-[var(--ink-light)]"
+                >
+                  Política de Privacidad
+                </Link>{" "}
+                y{" "}
+                <Link
+                  href="/terminos"
+                  onClick={onClose}
+                  className="border-b border-[var(--accent-gold)] text-[var(--ink-light)]"
+                >
+                  Términos y Condiciones de Uso
+                </Link>
+                .
+              </p>
             </form>
           ) : (
             <div role="status" aria-live="polite">

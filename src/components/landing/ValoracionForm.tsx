@@ -162,7 +162,21 @@ export function ValoracionForm({ minDate, maxDate }: ValoracionFormProps) {
           Cuéntame tu idea a detalle.
         </p>
         <p className="border-t border-[var(--hairline-dark)] pt-4 text-sm text-[var(--ink-dark-muted)]">
-          Al agendar aceptas nuestras{" "}
+          Al agendar aceptas nuestra{" "}
+          <Link
+            href="/privacidad"
+            className="border-b border-[var(--accent-gold)] font-medium text-[var(--ink-dark)]"
+          >
+            Política de Privacidad
+          </Link>
+          ,{" "}
+          <Link
+            href="/terminos"
+            className="border-b border-[var(--accent-gold)] font-medium text-[var(--ink-dark)]"
+          >
+            Términos y Condiciones
+          </Link>{" "}
+          y{" "}
           <Link
             href="/cancelacion"
             className="border-b border-[var(--accent-gold)] font-medium text-[var(--ink-dark)]"

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import type { PublicSiteConfigLanding } from "@/lib/types/domain";
 import { getOrCreateTrackingContext } from "@/lib/analytics/tracker";
@@ -137,6 +138,24 @@ export function HeroWishlistForm({
           <button type="submit" disabled={submitting} className="cta-gold">
             {submitting ? "Registrando..." : "Suscríbete Ahora"}
           </button>
+
+          <p className="above-mandala text-center text-[11px] text-[var(--ink-light-muted)]">
+            Al continuar aceptas{" "}
+            <Link
+              href="/privacidad"
+              className="border-b border-[var(--accent-gold)] text-[var(--ink-light)]"
+            >
+              Privacidad
+            </Link>{" "}
+            y{" "}
+            <Link
+              href="/terminos"
+              className="border-b border-[var(--accent-gold)] text-[var(--ink-light)]"
+            >
+              Términos
+            </Link>
+            .
+          </p>
         </form>
       ) : (
         <div

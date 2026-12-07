@@ -65,7 +65,8 @@ function buildWishlistEmailHtml(template: BrandedEmailPayload): string {
             </tr>
             <tr>
               <td style="padding-top:24px;border-top:1px solid rgba(230,232,230,0.16);font-size:12px;line-height:1.6;color:rgba(230,232,230,0.72);">
-                Javier Carrillo · tatuandolamente.ink
+                Javier Carrillo · tatuandolamente.ink<br />
+                Para darte de baja o solicitar la eliminación de tu correo, escribe a javiercarrillo90.2026@gmail.com.
               </td>
             </tr>
           </table>
@@ -86,6 +87,7 @@ function buildWishlistEmailText(template: BrandedEmailPayload): string {
     ...(hasCta ? ["", `${template.ctaLabel}: ${safeUrl}`] : []),
     "",
     "Javier Carrillo — Tatuando La Mente (tatuandolamente.ink)",
+    "Para darte de baja o solicitar la eliminación de tu correo, escribe a javiercarrillo90.2026@gmail.com.",
   ].join("\n");
 }
 
