@@ -8,25 +8,25 @@ Este documento define las decisiones visuales, tipográficas e interactivas obli
 
 No se permiten colores brillantes, gradientes neón ni colores fuera de estos tres valores base y sus opacidades derivadas:
 
-- **Oscuro Principal / Tinta sobre Claro:** `#000F08`
+- **Oscuro Principal / Negro Carbón:** `#080908`
 - **Acento Primario / CTAs:** `#D0972E`
-- **Claro Editorial / Tinta sobre Oscuro:** `#E6E8E6`
+- **Claro Editorial / Texto sobre Oscuro:** `#E6E8E6`
 
 Tokens CSS recomendados en `:root`:
 
 ```css
 :root {
-  --bg-dark: #000f08;
+  --bg-dark: #080908;
   --bg-light: #e6e8e6;
   --ink-light: #e6e8e6;
-  --ink-dark: #000f08;
+  --ink-dark: #080908;
   --accent-gold: #d0972e;
 
   --ink-light-muted: rgba(230, 232, 230, 0.72);
-  --ink-dark-muted: rgba(0, 15, 8, 0.72);
+  --ink-dark-muted: rgba(8, 9, 8, 0.72);
   --hairline-gold: rgba(208, 151, 46, 0.30);
   --hairline-light: rgba(230, 232, 230, 0.16);
-  --hairline-dark: rgba(0, 15, 8, 0.16);
+  --hairline-dark: rgba(8, 9, 8, 0.16);
 }
 ```
 
@@ -44,7 +44,7 @@ Tokens CSS recomendados en `:root`:
 ## 3. Filosofía Cero Contenedores (Landing y `/admin`)
 
 - **Sin tarjetas ni cajas cerradas:** No usar `border: 1px solid` alrededor de bloques, paneles sombreados, `border-radius` de tarjeta ni `box-shadow`.
-- **Estructura abierta:** Tanto la página pública como `/admin` utilizan flujo abierto sobre el lienzo `#000F08` (y contraste invertido `#E6E8E6`), organizando métricas, listados y formularios mediante alineación tipográfica limpia y líneas divisorias horizontales de `1px`.
+- **Estructura abierta:** Tanto la página pública como `/admin` utilizan flujo abierto sobre el lienzo `#080908` (y contraste `#E6E8E6`), organizando métricas, listados y formularios mediante alineación tipográfica limpia y líneas divisorias horizontales de `1px`.
 - **Inputs minimalistas:** Campos de formulario definidos únicamente con borde inferior (`border-block-end: 1px solid var(--hairline-gold)`), fondo transparente y estado activo en `#D0972E`.
 - **Cero emojis:** Ningún elemento visual, botón, estado o mensaje contiene emojis.
 
@@ -81,8 +81,8 @@ Para lograr la fluidez y respuesta orgánica que Javier busca respecto a *Amazio
 - **Simetría radial + reflexión configurable (`N = 5..9`):**
   - El usuario selecciona `5`, `6`, `7`, `8` o `9` ejes desde la esquina inferior izquierda.
   - Por cada segmento trazado alrededor del centro `(cx, cy)`, el motor rota el segmento `k * (2 * Math.PI / N)` para `k = 0..N-1` (y opcionalmente refleja en espejo para reforzar el efecto caleidoscópico).
-- **Persistencia en el scroll y contraste invertido:**
+- **Persistencia en el scroll y contraste:**
   - Los trazos permanecen estáticos en el fondo mientras el usuario se desplaza por las secciones.
-  - El color de trazo del mandala responde al tema activo de cada sección: `#E6E8E6` sobre fondos `#000F08`, y `#000F08` sobre secciones `#E6E8E6`.
-- **Botón de limpieza:** Limpia el buffer de trazos instantáneamente sin recargar la página y registra el evento en la analítica para medir cuántas veces reinician su creación.
+  - El fondo permanece constante en `#080908`, mientras el mandala se renderiza en blanco (`#FFFFFF`) en el Hero y la sección inferior de dibujo y transiciona a gris neutro atenuado en las secciones intermedias.
+- **Pincel predeterminado, deshacer y limpieza:** El pincel inicial es **Pluma** (seguido de Lápiz y Graffiti). Incluye botón **Deshacer** (`Undo`) para revertir trazos recientes y botón de limpieza que reinicia el lienzo y registra el evento en la analítica.
 - **Rendimiento:** Escalado por `devicePixelRatio` en canvas, listener pasivo de `resize` y pausa automática cuando la pestaña no está visible.

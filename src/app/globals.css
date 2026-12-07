@@ -3,17 +3,17 @@
 @layer base, layout, components;
 
 :root {
-  --bg-dark: #000f08;
+  --bg-dark: #080908;
   --bg-light: #e6e8e6;
   --ink-light: #e6e8e6;
-  --ink-dark: #000f08;
+  --ink-dark: #080908;
   --accent-gold: #d0972e;
 
   --ink-light-muted: rgba(230, 232, 230, 0.72);
-  --ink-dark-muted: rgba(0, 15, 8, 0.72);
+  --ink-dark-muted: rgba(8, 9, 8, 0.72);
   --hairline-gold: rgba(208, 151, 46, 0.30);
   --hairline-light: rgba(230, 232, 230, 0.16);
-  --hairline-dark: rgba(0, 15, 8, 0.16);
+  --hairline-dark: rgba(8, 9, 8, 0.16);
 
   --measure: 60ch;
   --content-max: 72rem;
@@ -284,7 +284,7 @@
 
   .surface-light .field-input,
   .surface-light .field-textarea {
-    border-block-end-color: rgba(0, 15, 8, 0.35);
+    border-block-end-color: rgba(8, 9, 8, 0.35);
   }
 
   .surface-light .field-input:focus,
@@ -341,7 +341,7 @@
     inset-inline: 0;
     inset-block-end: 0;
     block-size: 1px;
-    background-color: rgba(0, 15, 8, 0.28);
+    background-color: rgba(8, 9, 8, 0.28);
     transform-origin: center;
     animation: hairline-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
     transition: background-color 150ms ease, block-size 150ms ease;
@@ -380,7 +380,7 @@
   }
 
   .hero-email-input::placeholder {
-    color: rgba(0, 15, 8, 0.56);
+    color: rgba(8, 9, 8, 0.56);
   }
 
   .field-input-light-fill {
@@ -390,7 +390,7 @@
   }
 
   .field-input-light-fill::placeholder {
-    color: rgba(0, 15, 8, 0.56);
+    color: rgba(8, 9, 8, 0.56);
   }
 
   .mandala-icon-btn {
@@ -569,12 +569,17 @@
   }
 
   .touch-only-control,
-  .touch-only-text {
+  .touch-only-text,
+  .touch-controls-only {
     display: none;
   }
 
   .desktop-only-text {
     display: block;
+  }
+
+  .desktop-controls-only {
+    display: flex;
   }
 
   @media (hover: none), (pointer: coarse) {
@@ -586,7 +591,12 @@
       display: block;
     }
 
-    .desktop-only-text {
+    .touch-controls-only {
+      display: flex;
+    }
+
+    .desktop-only-text,
+    .desktop-controls-only {
       display: none;
     }
   }
@@ -606,7 +616,7 @@
   .valoracion-drawer-backdrop {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 15, 8, 0.74);
+    background-color: rgba(8, 9, 8, 0.74);
     opacity: 0;
     transition: opacity 320ms ease;
   }
@@ -651,13 +661,13 @@
     padding-block: clamp(1.5rem, 5vw, 4rem);
     padding-inline: var(--gutter-inline);
     border: 0;
-    background-color: rgba(0, 15, 8, 0.96);
+    background-color: rgba(8, 9, 8, 0.96);
     color: var(--ink-light);
     color-scheme: dark;
   }
 
   .wishlist-dialog::backdrop {
-    background-color: rgba(0, 15, 8, 0.92);
+    background-color: rgba(8, 9, 8, 0.92);
   }
 
   .admin-tab {

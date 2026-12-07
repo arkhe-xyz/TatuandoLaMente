@@ -6,14 +6,14 @@ trigger: always_on
 
 ## Paleta Cromática Oficial (Estricta)
 Todo el sistema visual (Landing Page pública, páginas legales y Portal Privado `/admin`) debe regirse estrictamente por estos tres valores, sin colores brillantes, neones ni sombras llamativas:
-- **Oscuro Principal / Tinta Invertida:** `#000F08`
+- **Oscuro Principal / Negro Carbón:** `#080908`
 - **Acento / CTAs Primarios:** `#D0972E`
 - **Claro Editorial / Texto sobre Oscuro:** `#E6E8E6`
 
 Derivaciones permitidas únicamente mediante opacidad sobre estos mismos tokens:
 - Líneas divisoras sutiles (`1px`): `rgba(208, 151, 46, 0.30)` (`#D0972E` al 30%) o `rgba(230, 232, 230, 0.16)`.
 - Texto secundario sobre oscuro: `rgba(230, 232, 230, 0.72)`.
-- Texto secundario sobre claro: `rgba(0, 15, 8, 0.72)`.
+- Texto secundario sobre claro: `rgba(8, 9, 8, 0.72)`.
 
 ## Sistema Tipográfico
 - **Headers / Títulos:** **Panchang** (`src/app/fonts/Panchang-Bold.woff2` vía `next/font/local`, CSS `--font-heading`, peso `700`).
@@ -35,7 +35,6 @@ El viewport inicial (`100svh`) mantiene una composición minimalista anclada en 
 
 ## Motor Interactivo del Mandala (Estilo Amaziograph)
 - Implementado con **HTML5 Canvas API** y suavizado de trazos mediante curvas Bézier cuadráticas para lograr fluidez tipo *Amaziograph* en mouse y eventos táctiles (`PointerEvents`).
-- Selector discreto de **5, 6, 7, 8 o 9 ejes de simetría radial**.
-- Botón **Borrar / Limpiar lienzo** que reinicia el trazo sin recargar la página.
+- Selector discreto de **5, 6, 7, 8 o 9 ejes de simetría radial**, pinceles (**Pluma** por defecto, **Lápiz** y **Graffiti**), botón **Deshacer** (`Undo`) y botón **Borrar / Limpiar lienzo** que reinicia el trazo sin recargar la página.
 - Los trazos permanecen estáticos en el fondo mientras el usuario navega.
-- **Inversión automática de contraste:** sobre secciones `#000F08`, el mandala traza en `#E6E8E6`; sobre secciones `#E6E8E6`, el mandala traza en `#000F08`.
+- **Contraste sobre Negro Carbón:** el fondo permanece en `#080908` en toda la experiencia; el mandala se traza en blanco (`#FFFFFF`) en el Hero y en la sección inferior de dibujo, y transiciona a gris neutro atenuado sobre las secciones de lectura intermedia.

@@ -32,8 +32,8 @@ function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(template.subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#000F08;color:#E6E8E6;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#000F08;padding:40px 20px;">
+  <body style="margin:0;padding:0;background-color:#080908;color:#E6E8E6;font-family:Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#080908;padding:40px 20px;">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;text-align:left;">
@@ -47,7 +47,7 @@ function buildWishlistEmailHtml(template: WishlistEmailTemplate): string {
                 <p style="margin:0 0 18px 0;font-size:16px;font-weight:600;color:#E6E8E6;">${greeting}</p>
                 ${paragraphs}
                 <div style="padding-top:16px;">
-                  <a href="${ctaUrl}" style="display:inline-block;background-color:#D0972E;color:#000F08;text-decoration:none;font-size:14px;font-weight:600;padding:14px 26px;letter-spacing:0.03em;">${ctaLabel}</a>
+                  <a href="${ctaUrl}" style="display:inline-block;background-color:#D0972E;color:#080908;text-decoration:none;font-size:14px;font-weight:600;padding:14px 26px;letter-spacing:0.03em;">${ctaLabel}</a>
                 </div>
               </td>
             </tr>

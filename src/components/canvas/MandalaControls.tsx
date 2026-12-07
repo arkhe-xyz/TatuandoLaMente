@@ -9,19 +9,21 @@ interface MandalaControlsProps {
   brushSize: number;
   showGuides: boolean;
   mobileDrawMode: boolean;
+  canUndo: boolean;
   hideMobileFab?: boolean;
   onCycleSymmetry: () => void;
   onBrushTypeChange: (brush: BrushType) => void;
   onBrushSizeChange: (size: number) => void;
   onToggleGuides: () => void;
   onMobileDrawModeChange: (active: boolean) => void;
+  onUndo: () => void;
   onClear: () => void;
 }
 
 const BRUSH_OPTIONS: Array<{ id: BrushType; label: string }> = [
+  { id: "pluma", label: "Pluma" },
   { id: "lapiz", label: "Lápiz" },
   { id: "graffiti", label: "Graffiti" },
-  { id: "pluma", label: "Pluma" },
 ];
 
 function buildMandalaPetals(sides: number): string[] {
@@ -72,12 +74,14 @@ export function MandalaControls({
   brushSize,
   showGuides,
   mobileDrawMode,
+  canUndo,
   hideMobileFab = false,
   onCycleSymmetry,
   onBrushTypeChange,
   onBrushSizeChange,
   onToggleGuides,
   onMobileDrawModeChange,
+  onUndo,
   onClear,
 }: MandalaControlsProps) {
   const [clearPulseCount, setClearPulseCount] = useState(0);
@@ -275,12 +279,42 @@ export function MandalaControls({
     </div>
   );
 
+  const renderUndoButton = () => (
+    <button
+      type="button"
+      onClick={onUndo}
+      disabled={!canUndo}
+      aria-label="Deshacer último trazo"
+      title="Deshacer último trazo"
+      className={`group flex h-8 w-8 items-center justify-center transition-colors focus-visible:outline-none ${
+        canUndo
+          ? "cursor-pointer text-[var(--ink-light)] hover:text-[var(--accent)]"
+          : "cursor-default text-[var(--ink-light-muted)] opacity-35"
+      }`}
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+      </svg>
+    </button>
+  );
+
   return (
     <>
       {/* Escritorio: controles abiertos en la esquina inferior izquierda */}
       <div
         data-no-draw="true"
-        className="pointer-events-auto hidden max-w-[205px] flex-col items-start gap-2.5 text-left md:flex"
+        className="desktop-controls-only pointer-events-auto max-w-[205px] flex-col items-start gap-2.5 text-left"
       >
         {renderVerticalSizeSlider()}
 
@@ -290,6 +324,7 @@ export function MandalaControls({
 
         <div className="flex flex-wrap items-center gap-3">
           {renderSymmetryButton()}
+          {renderUndoButton()}
           {renderClearButton()}
           {renderGuidesButton()}
         </div>
@@ -297,23 +332,24 @@ export function MandalaControls({
         {renderBrushSelector()}
       </div>
 
-      {/* Móvil: utensilios encapsulados en FAB inferior derecho */}
+      {/* Dispositivos táctiles (móvil y tablet): utensilios encapsulados en FAB inferior derecho */}
       {!hideMobileFab ? (
         <div
           data-no-draw="true"
-          className="pointer-events-auto fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3 md:hidden"
+          className="touch-controls-only pointer-events-auto fixed right-5 bottom-5 z-40 flex-col items-end gap-3"
         >
         {fabOpen ? (
           <div
             role="region"
             aria-label="Utensilios del mandala"
-            className="flex items-end gap-5 border-t border-b border-[var(--hairline-gold)] bg-[#000F08]/95 px-4 py-4 backdrop-blur-md"
+            className="flex items-end gap-5 border-t border-b border-[var(--hairline-gold)] bg-[#080908]/95 px-4 py-4 backdrop-blur-md"
           >
             {renderVerticalSizeSlider()}
 
             <div className="flex flex-col items-end gap-3.5">
               <div className="flex items-center gap-3">
                 {renderSymmetryButton()}
+                {renderUndoButton()}
                 {renderClearButton()}
                 {renderGuidesButton()}
               </div>

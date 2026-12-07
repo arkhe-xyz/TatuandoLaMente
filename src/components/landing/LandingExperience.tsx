@@ -34,10 +34,11 @@ export function LandingExperience({
   const valoracionTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const [symmetrySides, setSymmetrySides] = useState<number>(5);
-  const [brushType, setBrushType] = useState<BrushType>("lapiz");
+  const [brushType, setBrushType] = useState<BrushType>("pluma");
   const [brushSize, setBrushSize] = useState<number>(3);
   const [showGuides, setShowGuides] = useState<boolean>(false);
   const [mobileDrawMode, setMobileDrawMode] = useState<boolean>(false);
+  const [canUndo, setCanUndo] = useState<boolean>(false);
   const [valoracionOpen, setValoracionOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -58,6 +59,10 @@ export function LandingExperience({
   const handleClearMandala = () => {
     mandalaRef.current?.clear();
     trackerRef.current?.recordMandalaCleared();
+  };
+
+  const handleUndoMandala = () => {
+    mandalaRef.current?.undo();
   };
 
   const handleScrollToTop = () => {
@@ -83,6 +88,7 @@ export function LandingExperience({
         showGuides={showGuides}
         mobileDrawMode={mobileDrawMode}
         onMobileDrawModeChange={setMobileDrawMode}
+        onHistoryChange={setCanUndo}
         onDrawMs={(delta) => trackerRef.current?.recordMandalaDrawMs(delta)}
       />
 
@@ -141,7 +147,7 @@ export function LandingExperience({
               }
             />
 
-            <p className="select-none px-8 text-xs tracking-[0.14em] text-[var(--ink-light-muted)] md:hidden">
+            <p className="touch-only-text select-none px-8 text-xs tracking-[0.14em] text-[var(--ink-light-muted)]">
               {mobileDrawMode
                 ? "Modo dibujo activo · Toca Listo para desplazarte"
                 : "Mantén presionado el fondo o abre el ícono para dibujar"}
@@ -154,11 +160,13 @@ export function LandingExperience({
                 brushSize={brushSize}
                 showGuides={showGuides}
                 mobileDrawMode={mobileDrawMode}
+                canUndo={canUndo}
                 onCycleSymmetry={handleCycleSymmetry}
                 onBrushTypeChange={setBrushType}
                 onBrushSizeChange={setBrushSize}
                 onToggleGuides={() => setShowGuides((prev) => !prev)}
                 onMobileDrawModeChange={setMobileDrawMode}
+                onUndo={handleUndoMandala}
                 onClear={handleClearMandala}
               />
             </div>
@@ -271,7 +279,7 @@ export function LandingExperience({
           className="relative flex min-h-[85dvh] flex-col justify-end px-[var(--gutter-inline)] py-[clamp(1.25rem,3vw,2.25rem)] hairline-top"
         >
           <div className="pointer-events-none flex flex-col items-center gap-4 text-center md:items-start md:text-left">
-            <p className="select-none px-8 text-xs tracking-[0.14em] text-[var(--ink-light-muted)] md:hidden">
+            <p className="touch-only-text select-none px-8 text-xs tracking-[0.14em] text-[var(--ink-light-muted)]">
               {mobileDrawMode
                 ? "Modo dibujo activo · Toca Listo para desplazarte"
                 : "Mantén presionado el fondo o abre el ícono para dibujar"}
@@ -284,12 +292,14 @@ export function LandingExperience({
                 brushSize={brushSize}
                 showGuides={showGuides}
                 mobileDrawMode={mobileDrawMode}
+                canUndo={canUndo}
                 hideMobileFab
                 onCycleSymmetry={handleCycleSymmetry}
                 onBrushTypeChange={setBrushType}
                 onBrushSizeChange={setBrushSize}
                 onToggleGuides={() => setShowGuides((prev) => !prev)}
                 onMobileDrawModeChange={setMobileDrawMode}
+                onUndo={handleUndoMandala}
                 onClear={handleClearMandala}
               />
             </div>

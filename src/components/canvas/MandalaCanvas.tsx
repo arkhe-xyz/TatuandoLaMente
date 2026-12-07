@@ -6,6 +6,7 @@ export type BrushType = "lapiz" | "graffiti" | "pluma";
 
 export interface MandalaCanvasHandle {
   clear: () => void;
+  undo: () => void;
 }
 
 interface MandalaCanvasProps {
@@ -15,6 +16,7 @@ interface MandalaCanvasProps {
   showGuides: boolean;
   mobileDrawMode: boolean;
   onMobileDrawModeChange?: (active: boolean) => void;
+  onHistoryChange?: (canUndo: boolean) => void;
   onDrawMs?: (deltaMs: number) => void;
 }
 
@@ -89,18 +91,21 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
       showGuides,
       mobileDrawMode,
       onMobileDrawModeChange,
+      onHistoryChange,
       onDrawMs,
     },
     ref
   ) {
     const visibleCanvasRef = useRef<HTMLCanvasElement | null>(null);
     const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
+    const historyRef = useRef<ImageData[]>([]);
     const symmetryRef = useRef<number>(symmetrySides);
     const brushTypeRef = useRef<BrushType>(brushType);
     const brushSizeRef = useRef<number>(brushSize);
     const showGuidesRef = useRef<boolean>(showGuides);
     const mobileDrawModeRef = useRef<boolean>(mobileDrawMode);
     const onMobileDrawModeChangeRef = useRef(onMobileDrawModeChange);
+    const onHistoryChangeRef = useRef(onHistoryChange);
     const onDrawMsRef = useRef(onDrawMs);
     const rafScheduledRef = useRef(false);
     const guidePulseRef = useRef<GuidePulseState | null>(null);
@@ -116,7 +121,22 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
     showGuidesRef.current = showGuides;
     mobileDrawModeRef.current = mobileDrawMode;
     onMobileDrawModeChangeRef.current = onMobileDrawModeChange;
+    onHistoryChangeRef.current = onHistoryChange;
     onDrawMsRef.current = onDrawMs;
+
+    const pushHistorySnapshot = () => {
+      const mask = maskCanvasRef.current;
+      if (!mask || mask.width === 0 || mask.height === 0) return;
+      const maskCtx = mask.getContext("2d");
+      if (!maskCtx) return;
+
+      const snapshot = maskCtx.getImageData(0, 0, mask.width, mask.height);
+      historyRef.current.push(snapshot);
+      if (historyRef.current.length > 25) {
+        historyRef.current.shift();
+      }
+      onHistoryChangeRef.current?.(true);
+    };
 
     const compositeFrame = () => {
       rafScheduledRef.current = false;
@@ -133,12 +153,10 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
       const t = scrollProgressRef.current;
       const dim = dimFactorRef.current;
 
-      // In Hero (t=0): #E6F7EE for exact #E6E8E6 <-> #000F08 difference inversion.
-      // Scrolled (t=1): rgb(226,204,214) compensates #000F08 green channel so dimmed strokes stay neutral gray.
-      const r = Math.round(230 - t * 4);
-      const g = Math.round(247 - t * 43);
-      const b = Math.round(238 - t * 24);
-      const inkColor = `rgb(${r}, ${g}, ${b})`;
+      // In Hero & #lienzo (t=0): pure white (#FFFFFF) over #080908 carbon black.
+      // In middle reading sections (t=1): neutral gray rgb(210, 210, 210) dimmed cleanly.
+      const channel = Math.round(255 - t * 45);
+      const inkColor = `rgb(${channel}, ${channel}, ${channel})`;
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -243,9 +261,26 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
         clear: () => {
           const mask = maskCanvasRef.current;
           if (mask) {
+            pushHistorySnapshot();
             const maskCtx = mask.getContext("2d");
             maskCtx?.clearRect(0, 0, mask.width, mask.height);
           }
+          scheduleComposite();
+        },
+        undo: () => {
+          const mask = maskCanvasRef.current;
+          const snapshot = historyRef.current.pop();
+          if (mask && snapshot) {
+            const maskCtx = mask.getContext("2d");
+            if (
+              maskCtx &&
+              snapshot.width === mask.width &&
+              snapshot.height === mask.height
+            ) {
+              maskCtx.putImageData(snapshot, 0, 0);
+            }
+          }
+          onHistoryChangeRef.current?.(historyRef.current.length > 0);
           scheduleComposite();
         },
       }),
@@ -321,6 +356,7 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(1, Math.floor(window.innerWidth * dpr));
         const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+        const dimensionsChanged = mask.width !== w || mask.height !== h;
 
         let snapshot: HTMLCanvasElement | null = null;
         if (mask.width > 0 && mask.height > 0) {
@@ -338,6 +374,11 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
         const maskCtx = mask.getContext("2d");
         if (maskCtx && snapshot) {
           maskCtx.drawImage(snapshot, 0, 0, w, h);
+        }
+
+        if (dimensionsChanged) {
+          historyRef.current = [];
+          onHistoryChangeRef.current?.(false);
         }
 
         scheduleComposite();
@@ -370,7 +411,7 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
         }
 
         const effectiveT = Math.max(0, scrollT * (1 - bottomFullT));
-        const lowerTarget = formFocused ? 0.14 : 0.26;
+        const lowerTarget = formFocused ? 0.14 : 0.28;
         const nextDim = 1 - effectiveT * (1 - lowerTarget);
         if (
           Math.abs(nextDim - dimFactorRef.current) > 0.002 ||
@@ -404,6 +445,7 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
       let activePointerId: number | null = null;
       let prevPoint: Point | null = null;
       let prevMid: Point | null = null;
+      let strokeSnapshotSaved = false;
 
       let pendingHold: {
         pointerId: number;
@@ -585,6 +627,7 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
               onMobileDrawModeChangeRef.current?.(true);
 
               activePointerId = id;
+              strokeSnapshotSaved = false;
               const pt: Point = { x, y, t: now };
               prevPoint = pt;
               prevMid = pt;
@@ -617,6 +660,7 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
         }
 
         activePointerId = e.pointerId;
+        strokeSnapshotSaved = false;
         const pt: Point = { x: e.clientX, y: e.clientY, t: performance.now() };
         prevPoint = pt;
         prevMid = pt;
@@ -654,6 +698,11 @@ export const MandalaCanvas = forwardRef<MandalaCanvasHandle, MandalaCanvasProps>
           y: (prevPoint.y + curr.y) / 2,
           t: now,
         };
+
+        if (!strokeSnapshotSaved) {
+          pushHistorySnapshot();
+          strokeSnapshotSaved = true;
+        }
 
         drawSymmetricSegment(prevMid, prevPoint, mid, velocity);
         onDrawMsRef.current?.(dt);
